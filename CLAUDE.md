@@ -79,3 +79,17 @@
 - 経緯と根拠は `../../クロード広場/手相のマヨネリ攻略/引き継ぎ書.md` の 4-44／4-45／4-46
 
 - 表示速度（2026-09-18）：ページ切り替えのスライドは廃止（`<html transition:animate="none">`）。ロゴは `/logo-96.*`、トップのYouTubeはサムネイル→押したら再生（`.yt-lite`）。重い `favicon.png`(288KB) を表示用に使わないこと
+
+## 思考整理タロット `/tarot/`（2026-11-29 移植）
+
+- **正本は `クロード広場/命式ツール/tarot.js`**（78枚のデータ）。サイト側の `src/data/tarot-deck.js` はそこから生成した写し。
+  カードを直したら命式ツール側を直してから作り直す（生成は `tools/` に一時スクリプトを置いて `createRequire` で読み、`pickLabel`/`subLabel` を文字列に展開するだけ）
+- 絵はライダー版（1909年・パブリックドメイン）。画像は `public/tarot-cards/<id>.webp`（78枚・約1.6MB。命式ツールの `dist-web/tarot/*.jpg` を sharp で webp q62 に変換）
+- **無料で使えるのは 1枚引き と 2枚（今の状況・どうするか）まで。**
+  3枚以上の並べ方（3枚・5枚・ヘキサグラム・ケルト十字・ホースシュー・自由に並べる）と、
+  読み解きの登録（カードごとの自分の解釈・問いの項目の追加）は**入れていない**＝流年ツール／手相ボードと同じ扱いで「購入者・受講者専用」のぼかし札にしてある
+  - 無料の範囲を変えるときは `src/data/tarot-deck.js` の `SPREADS` の `free: true/false` を切り替える（画面側は自動で 🔒 が付く）
+  - 選べない並べ方を選ぶと、ロック枠へスクロールして枠が光るだけで切り替わらない
+- ページ切り替え（ClientRouter）対応：`<script is:inline data-astro-rerun>` ＋ `setupTarot()` ＋ `app.dataset.tarotBound`。
+  **`define:vars` は使わないこと**（トップレベルの `const` が再実行で衝突する）。データは `<script type="application/json" id="tarotDeckData">` から読む
+- ナビ「無料で学ぶ▾」に「🃏 思考整理タロット」を追加（それまで `/tarot` はどこからもリンクされていなかった）

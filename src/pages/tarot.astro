@@ -1,243 +1,409 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { CARDS, SPREADS, DEFAULT_Q, GROUPS } from '../data/tarot-deck.js';
 ---
 
 <Layout title="思考整理タロット | 手相のマヨネリ">
-    <div class="page-container container">
-        <section class="tarot-header text-center">
-            <h1 class="main-title">思考整理タロット</h1>
-            <p class="sub-desc">
-                これは未来を「当てる」魔法ではありません。<br>
-                偶然出たカードのキーワードを「現状のパラメーター」として捉え、<br>
-                あなた自身の思考を客観的に分析・整理するためのツールです。
-            </p>
-        </section>
+  <div class="tarot-page">
+    <header class="tarot-head">
+      <h1>思考整理タロット</h1>
+      <p>
+        これは未来を「当てる」ためのものではありません。<br>
+        出たカードのキーワードを<strong>今の状況のパラメーター</strong>として置き、
+        自分の考えを外から眺めるための道具です。
+      </p>
+    </header>
 
-        <section class="tarot-action text-center">
-            <div id="draw-container">
-                <p class="action-prompt">心の中で「今、整理したいテーマ」を一つ思い浮かべてください。</p>
-                <button id="start-shuffle-btn" class="btn-draw">
-                    <span class="btn-icon">🃏</span> カードをシャッフルする
-                </button>
-            </div>
-            
-            <div id="shuffling-container" class="hidden">
-                <div class="deck-animation">
-                    <div class="card-back anim-card1"></div>
-                    <div class="card-back anim-card2"></div>
-                    <div class="card-back anim-card3"></div>
-                    <div class="card-back anim-card4"></div>
-                    <div class="card-back anim-card5"></div>
-                </div>
-                <p class="shuffling-text">直感を信じて、あなたのタイミングでストップしてください。</p>
-                <button id="stop-shuffle-btn" class="btn-draw btn-stop">
-                    <span class="btn-icon">✋</span> ストップ（3枚引く）
-                </button>
-            </div>
-        </section>
+    <script
+      type="application/json"
+      id="tarotDeckData"
+      is:inline
+      set:html={JSON.stringify({ CARDS, SPREADS, DEFAULT_Q, GROUPS }).replace(/</g, '\\u003c')}
+    />
 
-        <section id="tarot-result" class="tarot-result hidden">
-            <h2 class="result-title text-center">展開結果</h2>
-            <div class="cards-grid">
-                <div class="card-slot">
-                    <h3 class="position-name">① 現状の立ち位置</h3>
-                    <div id="card-1" class="card-ui"></div>
-                    <div id="desc-1" class="card-desc"></div>
-                </div>
-                <div class="card-slot">
-                    <h3 class="position-name">② 向き合うべき課題</h3>
-                    <div id="card-2" class="card-ui"></div>
-                    <div id="desc-2" class="card-desc"></div>
-                </div>
-                <div class="card-slot">
-                    <h3 class="position-name">③ 具体的な対策</h3>
-                    <div id="card-3" class="card-ui"></div>
-                    <div id="desc-3" class="card-desc"></div>
-                </div>
-            </div>
-            
-            <div class="text-center reset-action">
-                <button id="reset-btn" class="btn-reset">もう一度引く</button>
-            </div>
-        </section>
-    </div>
+    <section id="tarotApp" class="tarot-app" aria-label="タロット"></section>
+
+    <section id="tarotLock" class="tarot-lock" aria-labelledby="tarotLockTitle">
+      <div class="tarot-lock__inner">
+        <div class="tarot-lock__dummy" aria-hidden="true">
+          <div class="dm-board">
+            <span style="left:32%;top:46%"></span><span style="left:32%;top:46%;--r:90deg"></span>
+            <span style="left:32%;top:14%"></span><span style="left:32%;top:80%"></span>
+            <span style="left:12%;top:46%"></span><span style="left:52%;top:46%"></span>
+            <span style="left:82%;top:86%"></span><span style="left:82%;top:63%"></span>
+            <span style="left:82%;top:39%"></span><span style="left:82%;top:15%"></span>
+          </div>
+          <div class="dm-lines">
+            <i style="width:72%"></i><i style="width:88%"></i><i style="width:64%"></i>
+            <i style="width:80%"></i><i style="width:56%"></i>
+          </div>
+        </div>
+        <div class="tarot-lock__body">
+          <p class="tarot-lock__badge">購入者・受講者専用</p>
+          <h2 id="tarotLockTitle">3枚以上の並べ方と、読み解きの登録</h2>
+          <p>
+            3枚（過去・現在・未来）／5枚／ヘキサグラム／ケルト十字／ホースシュー／自由に並べる、
+            および<strong>カードごとの自分の解釈</strong>と<strong>問いの項目の追加</strong>は、
+            講座の受講者・教材の購入者向けの版に入っています。
+          </p>
+          <p class="tarot-lock__note">
+            枚数が増えるほど、1枚ずつの意味ではなく<strong>並びをどう読むか</strong>が中心になります。
+            そこは手渡しで教えている部分なので、ここでは外してあります。
+          </p>
+          <div class="tarot-lock__links">
+            <a href="/lp/tesou-video/" data-astro-reload>手相学大全　全7章セットを見る →</a>
+            <a href="/kantei" class="sub">自分の手を見てもらう（鑑定）→</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="tarot-credit">
+      カードの絵はライダー版（1909年・パブリックドメイン。画像は Wikimedia Commons より）。
+      キーワードは一般的な意味をもとにした目安です。並べたカードと相談内容は、このブラウザの中だけに残ります。
+    </p>
+  </div>
 </Layout>
 
 <style>
-    .page-container { padding: 50px 15px 80px; max-width: 900px; margin: 0 auto; color: var(--color-text); }
-    .text-center { text-align: center; }
+  .tarot-page { max-width: 1040px; margin: 0 auto; padding: 48px 16px 80px; color: var(--color-text); }
+  .tarot-head { text-align: center; margin-bottom: 34px; }
+  .tarot-head h1 { font-size: 2rem; margin: 0 0 14px; }
+  .tarot-head p { margin: 0; line-height: 2; color: #555; font-size: 0.97rem; }
 
-    .tarot-header { margin-bottom: 40px; }
-    .main-title { color: var(--color-primary); font-size: 2.2rem; margin-bottom: 15px; }
-    .sub-desc { font-size: 1rem; line-height: 1.8; color: #555; }
+  .tarot-app :global(.tpanel) { background: #fff; border: 1px solid #e1ebe5; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  .tarot-app :global(.tctl) { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+  .tarot-app :global(.tfield) { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: bold; color: #4a5c52; }
+  .tarot-app :global(.tfield input), .tarot-app :global(.tfield select) { font-size: 0.95rem; padding: 7px 10px; border: 1px solid #cfdcd5; border-radius: 6px; background: #fff; color: var(--color-text); font-weight: normal; font-family: inherit; }
+  .tarot-app :global(.tfield input) { min-width: 240px; }
+  .tarot-app :global(.tbtns) { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tarot-app :global(.tbtn) { font-size: 0.88rem; padding: 8px 14px; border: 1px solid #cfdcd5; border-radius: 6px; background: #f7faf8; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .tarot-app :global(.tbtn:hover) { background: #eef5f1; }
+  .tarot-app :global(.tbtn.main) { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: bold; }
+  .tarot-app :global(.tbtn.main:hover) { opacity: 0.88; }
+  .tarot-app :global(.tbtn.lock) { background: #fff; border-style: dashed; color: #7b8c84; }
+  .tarot-app :global(.tchk) { font-size: 0.86rem; color: #4a5c52; display: flex; align-items: center; gap: 5px; }
 
-    .tarot-action { background: white; padding: 40px 20px; border-radius: 16px; border: 1px solid #e1ebe5; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 50px; min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
-    .action-prompt { font-weight: bold; margin-bottom: 25px; color: var(--color-accent); font-size: 1.1rem; }
-    
-    .btn-draw { background: var(--color-primary); color: white; border: none; padding: 18px 40px; font-size: 1.2rem; font-weight: bold; border-radius: 40px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 5px 15px rgba(78, 123, 103, 0.3); z-index: 10; position: relative; }
-    .btn-draw:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(78, 123, 103, 0.4); }
-    .btn-draw:active { transform: translateY(2px); box-shadow: 0 2px 5px rgba(78, 123, 103, 0.3); }
-    
-    .btn-stop { background: #c2410c; box-shadow: 0 5px 15px rgba(194, 65, 12, 0.3); animation: pulse-stop 1.5s infinite; margin-top: 10px; }
-    .btn-stop:hover { background: #9a3412; box-shadow: 0 8px 20px rgba(194, 65, 12, 0.4); }
-    @keyframes pulse-stop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .tarot-app :global(.tboard) { position: relative; min-height: 290px; background: #f4f8f6; border: 1px solid #e1ebe5; border-radius: 10px; margin-bottom: 18px; --tw: 124px; }
+  .tarot-app :global(.tslot) { position: absolute; transform: translate(-50%, -50%); width: var(--tw); }
+  .tarot-app :global(.thead) { font-size: 0.72rem; color: #6a7c74; margin-bottom: 4px; text-align: center; }
+  .tarot-app :global(.tq) { width: 100%; font-size: 0.74rem; padding: 3px 4px; border: 1px solid #d8e4de; border-radius: 4px; background: #fff; color: #44544c; font-family: inherit; }
+  .tarot-app :global(.tcard) { position: relative; aspect-ratio: 220 / 369; border: 2px dashed #cbdbd3; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; cursor: pointer; }
+  .tarot-app :global(.tslot.sel .tcard) { border-color: var(--color-primary); }
+  .tarot-app :global(.tslot.over .tcard) { border-color: var(--color-accent); background: #fff8f2; }
+  .tarot-app :global(.tslot.has .tcard) { border-style: solid; border-color: #dfe8e4; }
+  .tarot-app :global(.tcard img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tarot-app :global(.tcard img.rev) { transform: rotate(180deg); }
+  .tarot-app :global(.tempty) { font-size: 0.7rem; color: #9aaaa3; text-align: center; line-height: 1.6; padding: 0 6px; }
+  .tarot-app :global(.tfoot) { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.74rem; }
+  .tarot-app :global(.tname) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tarot-app :global(.trev) { color: #b4532a; margin-left: 3px; }
+  .tarot-app :global(.tfoot button) { border: 1px solid #d8e4de; background: #fff; border-radius: 4px; cursor: pointer; font-size: 0.74rem; line-height: 1; padding: 3px 5px; color: #5b6c64; font-family: inherit; }
 
-    .btn-reset { background: white; color: var(--color-text); border: 2px solid #ccc; padding: 10px 30px; font-size: 1rem; font-weight: bold; border-radius: 30px; cursor: pointer; transition: all 0.2s; margin-top: 30px; }
-    .btn-reset:hover { background: #f0f0f0; border-color: #aaa; }
+  .tarot-app :global(.gtabs) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tarot-app :global(.gtabs button) { font-size: 0.82rem; padding: 6px 12px; border: 1px solid #cfdcd5; background: #fff; border-radius: 999px; cursor: pointer; color: #4a5c52; font-family: inherit; }
+  .tarot-app :global(.gtabs button[aria-pressed="true"]) { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  .tarot-app :global(.tgrid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+  .tarot-app :global(.tpick) { border: 1px solid #e1ebe5; background: #fff; border-radius: 6px; padding: 5px 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; }
+  .tarot-app :global(.tpick img) { width: 100%; aspect-ratio: 220 / 369; object-fit: cover; border-radius: 3px; display: block; }
+  .tarot-app :global(.tpick span) { font-size: 0.68rem; color: #5b6c64; line-height: 1.3; text-align: center; }
+  .tarot-app :global(.tpick.used) { opacity: 0.32; }
+  .tarot-app :global(.tpick:hover) { border-color: var(--color-primary); }
 
-    .hidden { display: none !important; }
+  .tarot-app :global(.treading h2) { font-size: 1.05rem; margin: 0 0 12px; }
+  .tarot-app :global(.treading h2 small) { font-weight: normal; color: #6a7c74; font-size: 0.85rem; margin-left: 6px; }
+  .tarot-app :global(.tread-item) { border-top: 1px solid #eef3f0; padding: 12px 0; }
+  .tarot-app :global(.tread-item:first-of-type) { border-top: none; }
+  .tarot-app :global(.tread-q) { font-weight: bold; font-size: 0.95rem; margin: 0 0 4px; }
+  .tarot-app :global(.tread-sub) { font-size: 0.76rem; color: #8a9a93; margin: 0 0 5px; }
+  .tarot-app :global(.tread-kw) { margin: 0; font-size: 0.92rem; line-height: 1.85; color: #44544c; }
+  .tarot-app :global(.tnote) { font-size: 0.78rem; color: #8a9a93; margin: 12px 0 0; line-height: 1.7; }
 
-    /* 🌟 新・本格シャッフルアニメーション（ぐるぐる混ぜる） */
-    .shuffling-text { color: var(--color-text); font-weight: bold; margin-bottom: 20px; position: relative; z-index: 10; }
-    .deck-animation { position: relative; width: 100px; height: 150px; margin: 40px auto 50px; perspective: 1000px; }
-    
-    .card-back {
-        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-        background: repeating-linear-gradient(45deg, #2b453a, #2b453a 10px, #1d332a 10px, #1d332a 20px);
-        border: 4px solid #e5ede9; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        display: flex; justify-content: center; align-items: center; transform-origin: center center;
-    }
-    .card-back::after { content: '✧'; font-size: 2.5rem; color: #e5ede9; opacity: 0.8; }
-    
-    /* 5枚のカードがそれぞれ異なる軌道で大きく回る */
-    .anim-card1 { animation: swirl1 1.2s infinite alternate ease-in-out; z-index: 5; }
-    .anim-card2 { animation: swirl2 1.5s infinite alternate ease-in-out; z-index: 4; }
-    .anim-card3 { animation: swirl3 1.1s infinite alternate ease-in-out; z-index: 3; }
-    .anim-card4 { animation: swirl4 1.4s infinite alternate ease-in-out; z-index: 2; }
-    .anim-card5 { animation: swirl5 1.3s infinite alternate ease-in-out; z-index: 1; }
+  .tarot-page :global(.tghost) { position: fixed; width: 72px; pointer-events: none; z-index: 999; transform: translate(-50%, -50%); border-radius: 4px; opacity: 0.85; }
 
-    @keyframes swirl1 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-60px, -30px) rotate(-80deg); } }
-    @keyframes swirl2 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(60px, -20px) rotate(120deg); } }
-    @keyframes swirl3 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-40px, 40px) rotate(-150deg); } }
-    @keyframes swirl4 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(50px, 50px) rotate(70deg); } }
-    @keyframes swirl5 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(0px, -60px) rotate(180deg); } }
+  .tarot-lock { background: #fff; border: 1px solid #e1ebe5; border-radius: 10px; padding: 22px 24px; margin-bottom: 26px; transition: border-color 0.3s; }
+  .tarot-lock.flash { border-color: var(--color-accent); }
+  .tarot-lock__inner { display: grid; grid-template-columns: 220px 1fr; gap: 26px; align-items: center; }
+  .tarot-lock__dummy { filter: blur(4px); opacity: 0.55; pointer-events: none; user-select: none; }
+  .dm-board { position: relative; height: 150px; background: #f4f8f6; border-radius: 8px; }
+  .dm-board span { position: absolute; width: 26px; height: 44px; border-radius: 3px; background: #cdd9d3; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
+  .dm-lines { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .dm-lines i { display: block; height: 8px; border-radius: 4px; background: #d9e3de; }
+  .tarot-lock__badge { display: inline-block; margin: 0 0 8px; font-size: 0.74rem; font-weight: bold; letter-spacing: .04em; color: #8a6a3a; background: #fdf4e6; border: 1px solid #ecdcc0; border-radius: 999px; padding: 4px 12px; }
+  .tarot-lock__body h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .tarot-lock__body p { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.9; color: #555; }
+  .tarot-lock__note { color: #6a7c74 !important; font-size: 0.86rem !important; }
+  .tarot-lock__links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 4px; }
+  .tarot-lock__links a { font-weight: bold; color: var(--color-primary); text-decoration: none; }
+  .tarot-lock__links a.sub { font-weight: normal; font-size: 0.9rem; color: #5b7268; }
+  .tarot-lock__links a:hover { text-decoration: underline; }
 
-    /* 結果エリア */
-    .result-title { color: var(--color-primary); border-bottom: 2px solid var(--color-bg); padding-bottom: 10px; margin-bottom: 30px; }
-    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    
-    .card-slot { display: flex; flex-direction: column; align-items: center; }
-    .position-name { font-size: 1rem; color: white; background: var(--color-accent); padding: 5px 15px; border-radius: 20px; margin-bottom: 15px; font-weight: bold; width: 100%; box-sizing: border-box; text-align: center; }
-    
-    .card-ui { width: 100%; aspect-ratio: 1 / 1.6; background: linear-gradient(135deg, #2b453a, var(--color-primary)); border-radius: 10px; border: 2px solid #d1e0d7; box-shadow: 0 5px 15px rgba(0,0,0,0.15); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; padding: 15px; box-sizing: border-box; text-align: center; transition: transform 0.5s ease; margin-bottom: 15px; position: relative; overflow: hidden; }
-    .card-ui::before { content: ''; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border: 1px dashed rgba(255,255,255,0.3); border-radius: 5px; pointer-events: none; }
-    
-    .card-num { font-size: 0.9rem; opacity: 0.8; font-family: serif; margin-bottom: 5px; }
-    .card-name-jp { font-size: 1.4rem; font-weight: bold; line-height: 1.2; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
-    .card-rev-badge { background: #e63946; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; margin-top: 10px; font-weight: bold; }
-    
-    .card-ui.reversed { transform: rotate(180deg); background: linear-gradient(135deg, #1f2937, #334155); border-color: #64748b; }
-    .card-ui.reversed > * { transform: rotate(180deg); }
+  .tarot-credit { font-size: 0.78rem; color: #8a9a93; line-height: 1.9; margin: 0; }
 
-    .card-desc { font-size: 0.9rem; line-height: 1.6; background: white; padding: 15px; border-radius: 8px; border: 1px solid #e1ebe5; width: 100%; box-sizing: border-box; flex-grow: 1; }
-    .keyword { font-weight: bold; color: var(--color-primary); display: block; margin-bottom: 8px; font-size: 1.05rem; }
-
-    /* スマホ対応 */
-    @media (max-width: 768px) {
-        .cards-grid { grid-template-columns: 1fr; gap: 40px; }
-        .card-ui { width: 60%; margin: 0 auto 15px; }
-        .main-title { font-size: 1.8rem; word-break: keep-all; }
-        .sub-desc { font-size: 0.95rem; text-align: left; }
-    }
+  @media (max-width: 820px) {
+    .tarot-page { padding: 32px 14px 60px; }
+    .tarot-head h1 { font-size: 1.5rem; }
+    .tarot-app :global(.tboard) { --tw: 104px; min-height: 250px; }
+    .tarot-app :global(.tfield input) { min-width: 0; width: 100%; }
+    .tarot-app :global(.tctl) { flex-direction: column; align-items: stretch; gap: 12px; }
+    .tarot-app :global(.tgrid) { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
+    .tarot-lock__inner { grid-template-columns: 1fr; gap: 16px; }
+  }
 </style>
 
 <script is:inline data-astro-rerun>
-    const tarotDeck = [
-        { id: 0, name: "愚者 (The Fool)", up: "自由、型破り、直感、ゼロからのスタート", rev: "無計画、軽率、現実逃避、宙ぶらりん" },
-        { id: 1, name: "魔術師 (The Magician)", up: "創造、スキル、コミュニケーション、具現化", rev: "スランプ、準備不足、口先だけ、技術の悪用" },
-        { id: 2, name: "女教皇 (The High Priestess)", up: "直感、知性、冷静な判断、潜在意識", rev: "神経質、冷酷、表面的な理解、ヒステリー" },
-        { id: 3, name: "女帝 (The Empress)", up: "豊かさ、母性、受容、育成", rev: "過保護、怠惰、わがまま、依存" },
-        { id: 4, name: "皇帝 (The Emperor)", up: "責任、リーダーシップ、秩序、論理的構築", rev: "独裁、頑固、プレッシャー、未熟な管理" },
-        { id: 5, name: "教皇 (The Hierophant)", up: "伝統、ルール、教育、信頼できる助言", rev: "保守的、束縛、偏狭、悪習への固執" },
-        { id: 6, name: "恋人 (The Lovers)", up: "選択、調和、情熱、価値観の共有", rev: "誘惑、優柔不断、不和、目先の利益" },
-        { id: 7, name: "戦車 (The Chariot)", up: "前進、コントロール、克服、強い意志", rev: "暴走、挫折、自己中心、エネルギーの空回り" },
-        { id: 8, name: "力 (Strength)", up: "忍耐、精神力、自己受容、柔らかいコントロール", rev: "力不足、感情の爆発、自己嫌悪、強引さ" },
-        { id: 9, name: "隠者 (The Hermit)", up: "探求、内省、単独行動、深い理解", rev: "孤立、現実逃避、閉鎖的、情報の遮断" },
-        { id: 10, name: "運命の輪 (Wheel of Fortune)", up: "転換期、チャンス、サイクル、予測不能な変化", rev: "すれ違い、悪循環、タイミングの逃し、抗えない状況" },
-        { id: 11, name: "正義 (Justice)", up: "均衡、公平、論理的決断、原因と結果", rev: "不公平、偏見、優柔不断、感情論" },
-        { id: 12, name: "吊るされた男 (The Hanged Man)", up: "視点の転換、試練、自己犠牲、待機の時間", rev: "無駄な我慢、徒労、視点の固定、被害妄想" },
-        { id: 13, name: "死神 (Death)", up: "強制終了、手放す、抜本的なリセット", rev: "未練、ズルズル続く、変われない現状" },
-        { id: 14, name: "節制 (Temperance)", up: "ブレンド、適応、中庸、リソースの最適化", rev: "不摂生、妥協、アンバランス、消耗" },
-        { id: 15, name: "悪魔 (The Devil)", up: "執着、物質的欲望、抜け出せない習慣", rev: "しがらみからの解放、悪習を断つ、リセットの兆し" },
-        { id: 16, name: "塔 (The Tower)", up: "崩壊、想定外のトラブル、既存の枠組みの破壊", rev: "ジワジワとした崩壊、内輪揉め、避けられない変化" },
-        { id: 17, name: "星 (The Star)", up: "希望、インスピレーション、理想、明確なビジョン", rev: "理想が高すぎる、失望、見失う、非現実的" },
-        { id: 18, name: "月 (The Moon)", up: "不安、曖昧さ、見えないリスク、直感への依存", rev: "モヤモヤが晴れる、現実が見える、不安の解消" },
-        { id: 19, name: "太陽 (The Sun)", up: "成功、活力、クリアな状況、オープンな展開", rev: "エネルギー低下、延期、見掛け倒し" },
-        { id: 20, name: "審判 (Judgement)", up: "復活、最終決断、過去の清算、報い", rev: "再挑戦の失敗、過去に縛られる、決断の先送り" },
-        { id: 21, name: "世界 (The World)", up: "完成、統合、一つのサイクルの終わり", rev: "未完成、中途半端、スランプ、マンネリ" }
-    ];
+  function setupTarot() {
+    var app = document.getElementById('tarotApp');
+    var data = document.getElementById('tarotDeckData');
+    if (!app || !data || app.dataset.tarotBound === 'true') return;
+    app.dataset.tarotBound = 'true';
 
-    // ページ切り替え（ClientRouter）でも動くよう、毎回この関数で組み直す
-    function setupTarot() {
-        const startBtn = document.getElementById('start-shuffle-btn');
-        const stopBtn = document.getElementById('stop-shuffle-btn');
-        const resetBtn = document.getElementById('reset-btn');
-        
-        const drawContainer = document.getElementById('draw-container');
-        const shufflingContainer = document.getElementById('shuffling-container');
-        const resultSection = document.getElementById('tarot-result');
+    var DECK = JSON.parse(data.textContent);
+    var CARDS = DECK.CARDS, SPREADS = DECK.SPREADS, DEFAULT_Q = DECK.DEFAULT_Q, GROUPS = DECK.GROUPS;
 
-        if (!drawContainer || drawContainer.dataset.tarotBound === 'true') return;
-        drawContainer.dataset.tarotBound = 'true';
+    var BY_ID = {};
+    CARDS.forEach(function (c) { BY_ID[c.id] = c; });
+    var KEY = 'mayonery.tarot';
 
-        if (startBtn) {
-            startBtn.addEventListener('click', () => {
-                if(drawContainer) drawContainer.classList.add('hidden');
-                if(shufflingContainer) shufflingContainer.classList.remove('hidden');
-            });
-        }
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 保存できなくても使える */ }
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+    function img(id) { return '/tarot-cards/' + id + '.webp'; }
 
-        if (stopBtn) {
-            stopBtn.addEventListener('click', () => {
-                if(shufflingContainer) shufflingContainer.classList.add('hidden');
-                if(resultSection) resultSection.classList.remove('hidden');
-                displayCards();
-            });
-        }
+    var st = Object.assign({ spread: 'one', topic: '', deck: GROUPS[0][0], sel: 0, randRev: true, slots: [] }, load());
+    if (!SPREADS[st.spread] || !SPREADS[st.spread].free) st.spread = 'one';
 
-        if (resetBtn) {
-            resetBtn.addEventListener('click', () => {
-                if(resultSection) resultSection.classList.add('hidden');
-                if(drawContainer) drawContainer.classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
+    function layout(kind) {
+      return SPREADS[kind].pos.map(function (p, i) {
+        return { x: p[0], y: p[1], q: SPREADS[kind].q[i] || '', card: null, rev: false };
+      });
+    }
+    function reset(keep) {
+      var old = st.slots || [];
+      st.slots = layout(st.spread);
+      if (keep) st.slots.forEach(function (s, i) { if (old[i]) { s.card = old[i].card; s.rev = old[i].rev; } });
+      st.sel = 0;
+      save();
+    }
+    if (!st.slots || !st.slots.length || st.slots.length !== SPREADS[st.spread].pos.length) reset(false);
 
-        function displayCards() {
-            let shuffled = [...tarotDeck].sort(() => 0.5 - Math.random());
-            let drawnCards = shuffled.slice(0, 3);
+    function used() { var u = {}; st.slots.forEach(function (s) { if (s.card) u[s.card] = 1; }); return u; }
+    function nextEmpty(from) {
+      for (var k = 0; k < st.slots.length; k++) {
+        var i = (from + k) % st.slots.length;
+        if (!st.slots[i].card) return i;
+      }
+      return -1;
+    }
+    function place(id, i) {
+      if (i == null || i < 0) i = (st.slots[st.sel] && !st.slots[st.sel].card) ? st.sel : nextEmpty(st.sel);
+      if (i < 0) i = st.sel;
+      st.slots.forEach(function (s) { if (s.card === id) { s.card = null; s.rev = false; } });
+      st.slots[i].card = id;
+      st.slots[i].rev = false;
+      var nx = nextEmpty(i);
+      st.sel = nx >= 0 ? nx : i;
+      save();
+      draw();
+    }
+    function label(c, rev) { return c.name + (rev ? '（逆位置）' : '（正位置）'); }
 
-            for (let i = 0; i < 3; i++) {
-                const card = drawnCards[i];
-                const isReversed = Math.random() >= 0.5;
-                
-                const cardEl = document.getElementById('card-' + (i + 1));
-                const descEl = document.getElementById('desc-' + (i + 1));
-                
-                if (cardEl && descEl) {
-                    const revBadge = isReversed ? '<span class="card-rev-badge">逆位置</span>' : '';
-                    cardEl.className = 'card-ui ' + (isReversed ? 'reversed' : '');
-                    cardEl.innerHTML = `
-                        <span class="card-num">${card.id}</span>
-                        <span class="card-name-jp">${card.name.split(" ")[0]}</span>
-                        ${revBadge}
-                    `;
-
-                    const keyword = isReversed ? card.rev : card.up;
-                    const positionText = isReversed ? "逆位置" : "正位置";
-                    descEl.innerHTML = `
-                        <span class="keyword">【${positionText}】<br>${keyword}</span>
-                        <p style="margin:0; font-size:0.85rem; opacity:0.8;">このキーワードが、今のあなたの状況や課題にどう当てはまるか、論理的に分析してみましょう。</p>
-                    `;
-                }
-            }
-        }
+    function qSelect(i) {
+      var q = st.slots[i].q, opts = DEFAULT_Q.slice();
+      if (q && opts.indexOf(q) < 0) opts.unshift(q);
+      return '<select class="tq" data-tq="' + i + '" aria-label="' + (i + 1) + '枚目の問い">' +
+        '<option value="">（問いを選ぶ）</option>' +
+        opts.map(function (o) { return '<option' + (o === q ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '</select>';
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupTarot);
-    } else {
-        setupTarot();
+    function draw() {
+      var spOpts = Object.keys(SPREADS).map(function (k) {
+        return '<option value="' + k + '"' + (st.spread === k ? ' selected' : '') + '>' +
+          (SPREADS[k].free ? '' : '🔒 ') + esc(SPREADS[k].name) + '</option>';
+      }).join('') + '<option value="free">🔒 自由に並べる（枚数を選ぶ）</option>';
+
+      var h = '<div class="tpanel tctl">' +
+        '<label class="tfield">相談内容<input type="text" id="tTopic" maxlength="80" placeholder="例　これからの仕事の流れ" value="' + esc(st.topic) + '"></label>' +
+        '<label class="tfield">並べ方<select id="tSpread">' + spOpts + '</select></label>' +
+        '<div class="tbtns">' +
+          '<button type="button" class="tbtn main" data-t="draw">ランダムに引く</button>' +
+          '<label class="tchk"><input type="checkbox" id="tRandRev"' + (st.randRev ? ' checked' : '') + '> 逆位置も混ぜる</label>' +
+          '<button type="button" class="tbtn" data-t="clear">カードを山に戻す</button>' +
+          '<button type="button" class="tbtn lock" data-t="lock">🔒 3枚以上・読み解きの登録</button>' +
+        '</div></div>';
+
+      h += '<div class="tboard">';
+      st.slots.forEach(function (s, i) {
+        var c = s.card && BY_ID[s.card];
+        h += '<div class="tslot' + (i === st.sel ? ' sel' : '') + (c ? ' has' : '') + '" data-slot="' + i + '"' +
+          ' style="left:' + (s.x * 100) + '%;top:' + (s.y * 100) + '%">' +
+          '<div class="thead">' + qSelect(i) + '</div>' +
+          '<div class="tcard" data-tpick="' + i + '">' +
+            (c ? '<img src="' + img(c.id) + '" alt="' + esc(c.name) + '" draggable="false" class="' + (s.rev ? 'rev' : '') + '">'
+               : '<span class="tempty">' + (i === st.sel ? '山から選ぶと<br>ここに置きます' : '空き') + '</span>') +
+          '</div>' +
+          (c ? '<div class="tfoot"><span class="tname">' + esc(c.name) + (s.rev ? '<b class="trev">逆</b>' : '') + '</span>' +
+            '<button type="button" data-tflip="' + i + '" title="正位置・逆位置を切り替え">↻</button>' +
+            '<button type="button" data-tdel="' + i + '" title="山に戻す">×</button></div>' : '') +
+          '</div>';
+      });
+      h += '</div>';
+
+      var u = used();
+      h += '<div class="tpanel tdeck"><div class="gtabs" role="group" aria-label="山">' +
+        GROUPS.map(function (g) {
+          return '<button type="button" data-tdeck="' + g[0] + '" aria-pressed="' + (st.deck === g[0] ? 'true' : 'false') + '">' + esc(g[1]) + '</button>';
+        }).join('') + '</div><div class="tgrid">';
+      CARDS.filter(function (c) { return c.group === st.deck; }).forEach(function (c) {
+        h += '<button type="button" class="tpick' + (u[c.id] ? ' used' : '') + '" data-tcard="' + c.id + '" aria-label="' + esc(c.name) + 'を置く">' +
+          '<img src="' + img(c.id) + '" alt="" loading="lazy" draggable="false"><span>' + esc(c.pick) + '</span></button>';
+      });
+      h += '</div><p class="tnote">カードを押すと、選んでいる枠（' + (st.sel + 1) + '枚目）に置きます。枠へ引きずって置くこともできます。</p></div>';
+
+      h += '<div class="tpanel treading"><h2>リーディング' + (st.topic ? ' <small>' + esc(st.topic) + '</small>' : '') + '</h2>';
+      st.slots.forEach(function (s, i) {
+        var c = s.card && BY_ID[s.card];
+        h += '<div class="tread-item"><p class="tread-q">' + (i + 1) + '. ' + esc(s.q || '（問い未設定）') +
+          (c ? ' — ' + esc(label(c, s.rev)) : '') + '</p>';
+        if (c) {
+          h += '<p class="tread-sub">' + esc(c.sub) + '</p><p class="tread-kw">' + esc(s.rev ? c.rev : c.up) + '</p>';
+        } else {
+          h += '<p class="tread-kw" style="color:#9aaaa3">まだカードがありません</p>';
+        }
+        h += '</div>';
+      });
+      h += '<p class="tnote">このキーワードが今の状況のどこに当てはまるかを、自分の言葉に置き直してみてください。' +
+        '<button type="button" class="tbtn" data-t="copy" style="margin-left:8px">文章としてコピー</button></p></div>';
+
+      app.innerHTML = h;
     }
-    document.addEventListener('astro:page-load', setupTarot);
+
+    function flashLock() {
+      var lk = document.getElementById('tarotLock');
+      if (!lk) return;
+      lk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      lk.classList.add('flash');
+      setTimeout(function () { lk.classList.remove('flash'); }, 1800);
+    }
+
+    app.addEventListener('click', function (e) {
+      var b;
+      if (app.dataset.skipClick && e.target.closest('[data-tcard]')) return;
+      if ((b = e.target.closest('[data-tcard]'))) { place(b.dataset.tcard); return; }
+      if ((b = e.target.closest('[data-tdeck]'))) { st.deck = b.dataset.tdeck; save(); draw(); return; }
+      if ((b = e.target.closest('[data-tflip]'))) { var s = st.slots[+b.dataset.tflip]; s.rev = !s.rev; save(); draw(); return; }
+      if ((b = e.target.closest('[data-tdel]'))) { var s2 = st.slots[+b.dataset.tdel]; s2.card = null; s2.rev = false; st.sel = +b.dataset.tdel; save(); draw(); return; }
+      if ((b = e.target.closest('[data-tpick]')) && !e.target.closest('select')) { st.sel = +b.dataset.tpick; save(); draw(); return; }
+      if ((b = e.target.closest('[data-t]'))) {
+        var a = b.dataset.t;
+        if (a === 'lock') { flashLock(); return; }
+        if (a === 'clear') { st.slots.forEach(function (s) { s.card = null; s.rev = false; }); st.sel = 0; }
+        if (a === 'draw') {
+          var u2 = used(), pool = CARDS.filter(function (c) { return !u2[c.id]; });
+          st.slots.forEach(function (s) {
+            if (s.card || !pool.length) return;
+            var k = Math.floor(Math.random() * pool.length);
+            s.card = pool[k].id;
+            s.rev = st.randRev && Math.random() < 0.5;
+            pool.splice(k, 1);
+          });
+        }
+        if (a === 'copy') {
+          var txt = (st.topic ? '相談内容：' + st.topic + '\n' : '') + st.slots.map(function (s, i) {
+            var c = s.card && BY_ID[s.card];
+            return (i + 1) + '. ' + (s.q || '（問い）') + '：' + (c ? label(c, s.rev) + '　' + (s.rev ? c.rev : c.up) : '—');
+          }).join('\n');
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(txt).then(function () {
+              b.textContent = 'コピーしました';
+              setTimeout(function () { b.textContent = '文章としてコピー'; }, 1500);
+            });
+          }
+          return;
+        }
+        save(); draw(); return;
+      }
+    });
+
+    app.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'tSpread') {
+        var k = t.value;
+        if (!SPREADS[k] || !SPREADS[k].free) { t.value = st.spread; flashLock(); return; }
+        st.spread = k; reset(true); draw();
+      } else if (t.id === 'tRandRev') { st.randRev = t.checked; save(); }
+      else if (t.dataset && t.dataset.tq != null) { st.slots[+t.dataset.tq].q = t.value; save(); draw(); }
+    });
+
+    app.addEventListener('input', function (e) {
+      if (e.target.id !== 'tTopic') return;
+      st.topic = e.target.value;
+      save();
+      var h2 = app.querySelector('.treading h2');
+      if (h2) h2.innerHTML = 'リーディング' + (st.topic ? ' <small>' + esc(st.topic) + '</small>' : '');
+    });
+
+    // 山のカードを枠へ引きずって置く
+    var drag = null;
+    app.addEventListener('pointerdown', function (e) {
+      var pk = e.target.closest('[data-tcard]');
+      if (!pk || e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { card: pk.dataset.tcard, x0: e.clientX, y0: e.clientY, ghost: null };
+    });
+    app.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.ghost && Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 6) return;
+      if (!drag.ghost) {
+        drag.ghost = document.createElement('img');
+        drag.ghost.src = img(drag.card);
+        drag.ghost.className = 'tghost';
+        document.body.appendChild(drag.ghost);
+      }
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+      app.querySelectorAll('.tslot.over').forEach(function (x) { x.classList.remove('over'); });
+      drag.ghost.style.display = 'none';
+      var under = document.elementFromPoint(e.clientX, e.clientY);
+      drag.ghost.style.display = '';
+      var sl = under && under.closest('.tslot');
+      if (sl) sl.classList.add('over');
+    });
+    function dragEnd(e) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      if (!d.ghost) return;
+      d.ghost.style.display = 'none';
+      var under = document.elementFromPoint(e.clientX, e.clientY);
+      d.ghost.remove();
+      var sl = under && under.closest('.tslot');
+      if (sl) {
+        place(d.card, +sl.dataset.slot);
+        app.dataset.skipClick = '1';
+        setTimeout(function () { delete app.dataset.skipClick; }, 60);
+      } else {
+        app.querySelectorAll('.tslot.over').forEach(function (x) { x.classList.remove('over'); });
+      }
+    }
+    app.addEventListener('pointerup', dragEnd);
+    app.addEventListener('pointercancel', dragEnd);
+
+    draw();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupTarot);
+  } else {
+    setupTarot();
+  }
+  document.addEventListener('astro:page-load', setupTarot);
 </script>
