@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>手相ボード</title>
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/favicon-48.png">
 <meta name="description" content="手のひらの写真を並べて、三大線や印を書き込めるボード">
 <style>
 :root{
@@ -131,6 +131,10 @@ select{font:inherit;padding:3px 4px;border:1px solid var(--line);border-radius:5
 }
 footer{display:flex;gap:16px;padding:4px 10px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden}
 footer b{color:var(--ink);font-variant-numeric:tabular-nums}
+.siteNav{margin-left:auto;display:flex;gap:14px;white-space:nowrap}
+.siteNav a{color:var(--sub);text-decoration:none}
+.siteNav a:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:820px){.siteNav{gap:10px}.siteNav a:nth-child(n+3){display:none}}
 </style>
 </head>
 <body>
@@ -206,6 +210,12 @@ footer b{color:var(--ink);font-variant-numeric:tabular-nums}
 <footer>
   <span id="stTool"></span>
   <span id="stImg"></span>
+  <nav class="siteNav" aria-label="サイト">
+    <a href="/">手相のマヨネリ</a>
+    <a href="/glossary/">用語集</a>
+    <a href="/shindan/">手相診断</a>
+    <a href="/manabu/">手相を学ぶ</a>
+  </nav>
 </footer>
 <input type="file" id="fileImg" accept="image/*" multiple hidden>
 <input type="file" id="fileProj" accept=".json,application/json" hidden>

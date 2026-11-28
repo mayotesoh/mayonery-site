@@ -61,6 +61,10 @@ const explanation = getPlainText(quiz.properties['解説']);
 
 // 存在する選択肢だけを配列にまとめる
 const choices = [choice1, choice2, choice3, choice4].filter(c => c !== "");
+
+// 「正解の番号」だけだと「正解は『3』です」と番号しか出ないため、選択肢の文字に直す
+const correctIndex = Number(String(correctAnswer).replace(/[^0-9]/g, '')) - 1;
+const correctText = choices[correctIndex] || correctAnswer;
 ---
 
 <Layout title={`${question} | 手相クイズ`}>
@@ -86,7 +90,7 @@ const choices = [choice1, choice2, choice3, choice4].filter(c => c !== "");
             <div id="explanation-area" class="explanation-box" style="display: none;" data-correct={correctAnswer}>
                 <div class="result-header">
                     <span id="result-mark" class="result-mark"></span>
-                    <h2 class="result-title">正解は「{correctAnswer}」です</h2>
+                    <h2 class="result-title">正解は「{correctText}」です</h2>
                 </div>
                 <div class="explanation-content">
                     <h3>【解説】</h3>

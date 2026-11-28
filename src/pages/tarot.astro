@@ -141,7 +141,7 @@ import Layout from '../layouts/Layout.astro';
     }
 </style>
 
-<script>
+<script is:inline data-astro-rerun>
     const tarotDeck = [
         { id: 0, name: "愚者 (The Fool)", up: "自由、型破り、直感、ゼロからのスタート", rev: "無計画、軽率、現実逃避、宙ぶらりん" },
         { id: 1, name: "魔術師 (The Magician)", up: "創造、スキル、コミュニケーション、具現化", rev: "スランプ、準備不足、口先だけ、技術の悪用" },
@@ -167,7 +167,8 @@ import Layout from '../layouts/Layout.astro';
         { id: 21, name: "世界 (The World)", up: "完成、統合、一つのサイクルの終わり", rev: "未完成、中途半端、スランプ、マンネリ" }
     ];
 
-    document.addEventListener('DOMContentLoaded', () => {
+    // ページ切り替え（ClientRouter）でも動くよう、毎回この関数で組み直す
+    function setupTarot() {
         const startBtn = document.getElementById('start-shuffle-btn');
         const stopBtn = document.getElementById('stop-shuffle-btn');
         const resetBtn = document.getElementById('reset-btn');
@@ -175,6 +176,9 @@ import Layout from '../layouts/Layout.astro';
         const drawContainer = document.getElementById('draw-container');
         const shufflingContainer = document.getElementById('shuffling-container');
         const resultSection = document.getElementById('tarot-result');
+
+        if (!drawContainer || drawContainer.dataset.tarotBound === 'true') return;
+        drawContainer.dataset.tarotBound = 'true';
 
         if (startBtn) {
             startBtn.addEventListener('click', () => {
@@ -228,5 +232,12 @@ import Layout from '../layouts/Layout.astro';
                 }
             }
         }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupTarot);
+    } else {
+        setupTarot();
+    }
+    document.addEventListener('astro:page-load', setupTarot);
 </script>

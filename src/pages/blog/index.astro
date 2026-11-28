@@ -139,41 +139,58 @@ const allTags = [...new Set(posts.flatMap((post: any) => post.properties['カテ
     @media (max-width: 480px) { .post-grid { grid-template-columns: 1fr; } }
 </style>
 
-<script>
-    const searchInput = document.getElementById('blog-search') as HTMLInputElement;
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const sortSelect = document.getElementById('blog-sort') as HTMLSelectElement;
+<script is:inline data-astro-rerun>
+  // ページ切り替え（ClientRouter）でDOMが入れ替わっても効くよう、毎回この関数で組み直す
+  function setupBlogList() {
     const grid = document.getElementById('post-grid');
-    let cardsArray = Array.from(document.querySelectorAll('.post-link-wrapper'));
+    if (!grid) return;
+    if (grid.dataset.blogBound === 'true') return;
+
+    const searchInput = document.getElementById('blog-search');
+    const sortSelect = document.getElementById('blog-sort');
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const cardsArray = Array.from(document.querySelectorAll('.post-link-wrapper'));
 
     function applyFiltersAndSort() {
-        const query = searchInput.value.toLowerCase();
-        const activeTag = document.querySelector('.filter-btn.active')?.getAttribute('data-tag');
-        const sortOrder = sortSelect.value;
+      const query = (searchInput?.value || '').toLowerCase();
+      const activeEl = document.querySelector('.filter-btn.active');
+      const activeTag = activeEl ? activeEl.getAttribute('data-tag') : 'all';
+      const sortOrder = sortSelect?.value || 'desc';
 
-        cardsArray.sort((a: any, b: any) => {
-            const timeA = parseInt(a.getAttribute('data-time') || '0');
-            const timeB = parseInt(b.getAttribute('data-time') || '0');
-            return sortOrder === 'desc' ? timeB - timeA : timeA - timeB;
-        });
+      cardsArray.sort(function (a, b) {
+        const timeA = parseInt(a.getAttribute('data-time') || '0');
+        const timeB = parseInt(b.getAttribute('data-time') || '0');
+        return sortOrder === 'desc' ? timeB - timeA : timeA - timeB;
+      });
 
-        cardsArray.forEach((card: any) => {
-            grid?.appendChild(card); 
-
-            const title = card.getAttribute('data-title').toLowerCase();
-            const tags = card.getAttribute('data-tags');
-            const matchSearch = title.includes(query);
-            const matchTag = activeTag === 'all' || tags.includes(activeTag);
-            
-            card.style.display = matchSearch && matchTag ? 'block' : 'none';
-        });
+      cardsArray.forEach(function (card) {
+        grid.appendChild(card);
+        const title = (card.getAttribute('data-title') || '').toLowerCase();
+        const tags = card.getAttribute('data-tags') || '';
+        const matchSearch = !query || title.includes(query);
+        const matchTag = !activeTag || activeTag === 'all' || tags.includes(activeTag);
+        card.style.display = matchSearch && matchTag ? 'block' : 'none';
+      });
     }
 
     searchInput?.addEventListener('input', applyFiltersAndSort);
     sortSelect?.addEventListener('change', applyFiltersAndSort);
-    filterBtns.forEach(btn => btn.addEventListener('click', (e) => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        (e.target as HTMLElement).classList.add('active');
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filterBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
         applyFiltersAndSort();
-    }));
+      });
+    });
+
+    grid.dataset.blogBound = 'true';
+    applyFiltersAndSort();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupBlogList);
+  } else {
+    setupBlogList();
+  }
+  document.addEventListener('astro:page-load', setupBlogList);
 </script>
