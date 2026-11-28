@@ -342,6 +342,14 @@ import Layout from '../layouts/Layout.astro';
   #ssw-result-body .sd-next { margin-top:36px; padding:24px 26px; background:#fff; border:1px solid #d1e0d7;
              border-left:4px solid var(--color-primary); border-radius:0 12px 12px 0; }
   #ssw-result-body .sd-next__lead { margin:0 0 10px; font-weight:700; }
+  #ssw-result-body .sd-kantei { margin-top:20px; padding:24px 26px; background:#eaf3ee; border:1px solid #cfe0d6; border-radius:12px; }
+  #ssw-result-body .sd-kantei__lead { margin:0 0 10px; font-weight:700; font-size:1.05rem; color:var(--color-primary); }
+  #ssw-result-body .sd-kantei__body { margin:0 0 16px; font-size:.92rem; line-height:1.9; color:#3c4a44; }
+  #ssw-result-body .sd-kantei__btns { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
+  #ssw-result-body .sd-kantei__btn { display:inline-block; background:var(--color-primary); color:#fff; font-weight:700; text-decoration:none; padding:13px 28px; border-radius:999px; }
+  #ssw-result-body .sd-kantei__btn:hover { background:var(--color-accent); }
+  #ssw-result-body .sd-kantei__link { color:var(--color-primary); font-weight:700; text-decoration:none; font-size:.92rem; }
+  #ssw-result-body .sd-kantei__link:hover { text-decoration:underline; }
   #ssw-result-body .sd-next ul { margin:0 0 14px; padding-left:1.2em; }
   #ssw-result-body .sd-next li { margin:.45em 0; line-height:1.9; font-size:.92rem; }
   #ssw-result-body .sd-next a { color:var(--color-primary); font-weight:700; }
@@ -507,6 +515,8 @@ import Layout from '../layouts/Layout.astro';
     /* 4択は2列に。1列あたり90pxしかないと「まっす／ぐ」のように割れる */
     .sd-quiz__choices[data-cols="4"] { grid-template-columns:repeat(2,1fr); }
     .sd-next { padding:20px; }
+    #ssw-result-body .sd-kantei { padding:20px; }
+    #ssw-result-body .sd-kantei__btn { display:block; text-align:center; }
   }
 
   /* ── Wrapper: Light Mode matched to Site ── */
@@ -1545,6 +1555,15 @@ import Layout from '../layouts/Layout.astro';
            <li><a href="/lp/tesou-video/" data-astro-reload>手相学大全　全7章セット</a> ── 「拾う」と「扱う」を、順番に学べる動画講座</li>
          </ul>
          <p class="sd-small">公式LINEに登録すると、小冊子『手相は、分解して読む』（PDF・全50ページ）をお渡ししています。<a href="https://lin.ee/utbXwum" target="_blank" rel="noopener">受け取る</a></p>
+       </div>
+       <div class="sd-kantei">
+         <p class="sd-kantei__lead">この結果の先を、一緒に読み解きます</p>
+         <p class="sd-kantei__body">この診断は、手の特徴から読める範囲をまとめたものです。<br>
+         「いまの悩みに、この手相がどう関係しているのか」「いつ動くとよいのか」までは、実際の手を見ながらお話しします。</p>
+         <div class="sd-kantei__btns">
+           <a class="sd-kantei__btn" href="/yoyaku/">鑑定を予約する</a>
+           <a class="sd-kantei__link" href="/kantei">鑑定の内容と料金を見る →</a>
+         </div>
        </div>`;
 
     document.getElementById('ssw-result-panel').classList.remove('ssw-result-hidden');

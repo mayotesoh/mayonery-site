@@ -120,6 +120,7 @@ const categories = CAT_ORDER.filter((c) => catCounts[c]);
           <div class="result-actions">
             <button onclick="window.location.reload();" class="retry-btn">別の問題に挑戦する</button>
             <a href="/kouza" class="learn-btn">講座で基礎から学ぶ</a>
+            <a href="/yoyaku/" class="learn-btn kantei-btn">自分の手を見てもらう（鑑定を予約）</a>
             <a href="/" class="home-btn">ホームへ戻る</a>
           </div>
         </div>
@@ -304,6 +305,7 @@ const categories = CAT_ORDER.filter((c) => catCounts[c]);
   .retry-btn, .learn-btn, .home-btn { display: block; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; text-decoration: none; transition: opacity 0.2s; cursor: pointer; text-align: center; }
   .retry-btn { border: 2px solid var(--color-primary); color: var(--color-primary); background: white; }
   .learn-btn { background: var(--color-primary); color: white; }
+  .kantei-btn { background: var(--color-accent); }
   .home-btn { background: #eef2f5; color: #555; border: 1px solid #dcdcdc; }
   .retry-btn:hover, .learn-btn:hover, .home-btn:hover { opacity: 0.8; }
 </style>
