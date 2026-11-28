@@ -355,6 +355,12 @@ header .htext{flex:1 1 260px; min-width:0}
 .hwheel{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin:2px 0 6px}
 .hwheel .gtabs{margin:0}
 .hwdate{font-size:13px; color:var(--sub); display:flex; align-items:center; gap:6px}
+.htime{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; flex-basis:100%}
+.hplay{display:inline-flex; gap:4px}
+.hplay button{font:inherit; font-size:15px; min-width:38px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); cursor:pointer}
+.hplay button[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:transparent}
+.hplay button:disabled{opacity:.4; cursor:default}
+.htnow{font-size:14px; font-variant-numeric:tabular-nums; color:var(--sub)}
 .hwdate input{font:inherit; font-size:14px; padding:3px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink)}
 .hchart text.hr1{fill:#c0603a} .hchart line.hr1{stroke:#c0603a}
 .hchart text.hr2{fill:#2f8a7a} .hchart line.hr2{stroke:#2f8a7a}
@@ -6485,7 +6491,7 @@ document.getElementById('result').addEventListener('input', function(e){
 
 // ==================== ホロスコープ ====================
 var HO = window.Horoscope;
-var HO_DEFAULT = { house: 'placidus', node: 'mean', orb: 'std', minor: 'off', wheel: '1', outer: 'transit', tdate: '' };   // wheel・outer・tdate は図のカードの中で切り替える（2026-11-27）
+var HO_DEFAULT = { house: 'placidus', node: 'mean', orb: 'std', minor: 'off', wheel: '1', outer: 'transit', tdate: '', ttime: '', tstep: 'day' };   // wheel・outer・tdate は図のカードの中で切り替える（2026-11-27）
 var hoOpt = Object.assign({}, HO_DEFAULT, store.get('horo', {}));
 [['h_house', 'house'], ['h_node', 'node'], ['h_orb', 'orb'], ['h_minor', 'minor']].forEach(function(x){
   document.querySelectorAll('input[name=' + x[0] + ']').forEach(function(r){
@@ -6609,15 +6615,44 @@ function hChartSvg(r, o){
   return s + '</svg>';
 }
 // 二重円・三重円の外側（トランジット・プログレス・相手）
-function hTarget(){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hoOpt.tdate || ''); return m ? { y: +m[1], m: +m[2], d: +m[3], today: false } : { y: TODAY.y, m: TODAY.m, d: TODAY.d, today: true }; }
+function hTarget(){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hoOpt.tdate || ''), tm = /^(\d{1,2}):(\d{2})$/.exec(hoOpt.ttime || '');
+  if (!m) { var n = new Date(Date.now() + 9 * 3600000); return { y: n.getUTCFullYear(), m: n.getUTCMonth() + 1, d: n.getUTCDate(), hh: n.getUTCHours(), mi: n.getUTCMinutes(), today: true }; }
+  return { y: +m[1], m: +m[2], d: +m[3], hh: tm ? +tm[1] : 12, mi: tm ? +tm[2] : 0, today: false };
+}
+function hP2(n){ return (n < 10 ? '0' : '') + n; }
+function hTLabel(t){ return t.today ? '今' : t.y + '/' + t.m + '/' + t.d + ' ' + t.hh + ':' + hP2(t.mi); }
+// 時を動かす：日本時間の年月日時分を1歩ずつ進める（月・年は暦の上で進める）
+var H_STEPS = [['hour', '1時間'], ['day', '1日'], ['week', '1週'], ['month', '1か月'], ['year', '1年']];
+function hStepTime(dir){
+  var t = hTarget(), x = new Date(Date.UTC(t.y, t.m - 1, t.d, t.hh, t.mi)), u = hoOpt.tstep || 'day';
+  if (u === 'hour') x.setUTCHours(x.getUTCHours() + dir);
+  else if (u === 'week') x.setUTCDate(x.getUTCDate() + 7 * dir);
+  else if (u === 'month') x.setUTCMonth(x.getUTCMonth() + dir);
+  else if (u === 'year') x.setUTCFullYear(x.getUTCFullYear() + dir);
+  else x.setUTCDate(x.getUTCDate() + dir);
+  var y = x.getUTCFullYear(); if (y < 1800 || y > 2200) return false;
+  hoOpt.tdate = y + '-' + hP2(x.getUTCMonth() + 1) + '-' + hP2(x.getUTCDate()); hoOpt.ttime = hP2(x.getUTCHours()) + ':' + hP2(x.getUTCMinutes());
+  return true;
+}
+var hPlay = 0, hPlayTimer = null;   // 再生中の向き（1＝進む・-1＝戻る・0＝停止）
+function hPlayStop(){ if (hPlayTimer) clearInterval(hPlayTimer); hPlayTimer = null; hPlay = 0; }
+function hPlayStart(dir){
+  hPlayStop(); hPlay = dir;
+  hPlayTimer = setInterval(function(){
+    if (!current || !document.querySelector('#result section[data-sec="h_chart"] [data-hplay]')) { hPlayStop(); return; }
+    if (!hStepTime(hPlay)) hPlayStop();
+    store.set('horo', hoOpt); hRedraw(null);
+  }, 220);
+}
 function hSignDeg(pl){ pl.forEach(function(p){ p.sign = Math.floor(p.lon / 30); p.deg = p.lon - p.sign * 30; }); return pl; }
-function hTransitAt(t){ return HO.transit(t.today ? Date.now() : Date.UTC(t.y, t.m - 1, t.d, 3, 0), hoOpt.node); }   // 日付を選んだときはその日の正午（日本時間）
+function hTransitAt(t){ return HO.transit(t.today ? Date.now() : Date.UTC(t.y, t.m - 1, t.d, t.hh, t.mi) - 9 * 3600000, hoOpt.node); }   // 選んだ日時（日本時間）
 function hProgAt(r, t){   // 二次進行法（1日＝1年）。生まれてからの年数の分だけ、生まれた瞬間から日を進めた天体
-  var tu = HO.utOf(t.y, t.m, t.d, 12, 0, 9), years = (tu - r.ut) / 365.2422;
+  var tu = HO.utOf(t.y, t.m, t.d, t.hh, t.mi, 9), years = (tu - r.ut) / 365.2422;
   return hSignDeg(HO.planetsAt(r.ut + years, hoOpt.node));
 }
 function hRings(r, pi){
-  var t = hTarget(), tl = t.today ? '今' : t.y + '/' + t.m + '/' + t.d, w = hoOpt.wheel, out = hoOpt.outer;
+  var t = hTarget(), tl = hTLabel(t), w = hoOpt.wheel, out = hoOpt.outer;
   var other = people[pi ? 0 : 1], oh = other && other.ho && !other.ho.error ? other.ho : null;
   if (w === '2' && out === 'partner' && !oh) out = 'transit';
   if (w === '2') {
@@ -6635,7 +6670,17 @@ function renderHoChart(r, pi){
   var other = people[pi ? 0 : 1], hasP = !!(other && other.ho && !other.ho.error);
   h += '<div class="hwheel"><div class="gtabs" role="group" aria-label="円の数">' + [['1', '一重円'], ['2', '二重円'], ['3', '三重円']].map(function(x){ return '<button type="button" data-hw="' + x[0] + '" aria-pressed="' + (w === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   if (w === '2') h += '<div class="gtabs" role="group" aria-label="外側の円">' + [['transit', 'トランジット'], ['prog', 'プログレス']].concat(hasP ? [['partner', '相手（' + esc(other.name) + '）']] : []).map(function(x){ return '<button type="button" data-hwo="' + x[0] + '" aria-pressed="' + (rings[0].key === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  if (w !== '1' && !(w === '2' && rings[0].key === 'partner')) h += '<label class="hwdate">日付 <input type="date" data-hwd value="' + (hoOpt.tdate || '') + '"> <button type="button" class="linkbtn" data-hwd0="1">今日</button></label>';
+  if (w !== '1' && !(w === '2' && rings[0].key === 'partner')) {
+    h += '<label class="hwdate">日時 <input type="date" data-hwd value="' + (t.today ? '' : hoOpt.tdate) + '"><input type="time" data-hwt value="' + (t.today ? '' : hP2(t.hh) + ':' + hP2(t.mi)) + '"> <button type="button" class="linkbtn" data-hwd0="1">今</button></label>';
+    h += '<div class="htime"><div class="gtabs" role="group" aria-label="1歩の幅">' + H_STEPS.map(function(x){ return '<button type="button" data-hst="' + x[0] + '" aria-pressed="' + ((hoOpt.tstep || 'day') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="hplay" role="group" aria-label="時を動かす">'
+      + '<button type="button" data-hplay="-2" title="逆再生" aria-pressed="' + (hPlay === -1) + '">⏪</button>'
+      + '<button type="button" data-hplay="-1" title="1歩戻る">◀</button>'
+      + '<button type="button" data-hplay="0" title="止める"' + (hPlay ? '' : ' disabled') + '>⏸</button>'
+      + '<button type="button" data-hplay="1" title="1歩進む">▶</button>'
+      + '<button type="button" data-hplay="2" title="再生" aria-pressed="' + (hPlay === 1) + '">⏩</button>'
+      + '</div><span class="htnow">' + (t.today ? '今' : t.y + '/' + t.m + '/' + t.d + ' ' + hP2(t.hh) + ':' + hP2(t.mi)) + '</span></div>';
+  }
   h += '</div>';
   var cross = null;
   if (rings.length === 1) cross = HO.aspects(r.planets.concat(r.angles), rings[0].planets.filter(function(p){ return rings[0].key !== 'transit' || p.id !== 'moon'; }), { orb: hoOpt.orb, minor: false, scale: rings[0].key === 'partner' ? 0.75 : 0.4 });
@@ -6654,21 +6699,35 @@ function renderHoChart(r, pi){
   else if (rings.length === 1) nt += '中の線は内側と外側の天体が作る主な' + hT('アスペクト') + '（青＝調和、赤＝緊張。オーブは狭め）。';
   else nt += '中の線は生まれたときの天体どうしの' + hT('アスペクト') + '。';
   if (rings.some(function(x){ return x.key === 'prog'; })) nt += 'プログレスは二次進行法（生まれてからの1日を人生の1年とみなす）で、天体だけを進めています（ASC・MC は進めていません）。';
-  if (rings.some(function(x){ return x.key === 'transit'; })) nt += 'トランジットは' + (t.today ? '今この時点' : '選んだ日の正午（日本時間）') + 'の天体です。';
+  if (rings.some(function(x){ return x.key === 'transit'; })) nt += 'トランジットは' + (t.today ? '今この時点' : '選んだ日時（日本時間。時刻を入れないときは正午）') + 'の天体です。⏩で時を進めると、天体が動く様子を見られます（1歩の幅は上で選べます）。';
   return h + '<p class="note">' + nt + '</p>';
 }
 document.getElementById('result').addEventListener('click', function(e){
-  var b = e.target.closest('[data-hw],[data-hwo],[data-hwd0]');
+  var b = e.target.closest('[data-hw],[data-hwo],[data-hwd0],[data-hst],[data-hplay]');
   if (!b || !current) return;
   var sel;
-  if (b.dataset.hw) { hoOpt.wheel = b.dataset.hw; sel = '[data-hw="' + b.dataset.hw + '"]'; }
-  else if (b.dataset.hwo) { hoOpt.outer = b.dataset.hwo; sel = '[data-hwo="' + b.dataset.hwo + '"]'; }
-  else { hoOpt.tdate = ''; sel = '[data-hwd]'; }
+  if (b.dataset.hplay) {
+    var v = +b.dataset.hplay; sel = '[data-hplay="' + v + '"]';
+    if (v === 2 || v === -2) { if (hPlay === v / 2) hPlayStop(); else hPlayStart(v / 2); }
+    else if (v === 0) { sel = '[data-hplay="' + (hPlay >= 0 ? 2 : -2) + '"]'; hPlayStop(); }
+    else { hPlayStop(); hStepTime(v); }
+  }
+  else if (b.dataset.hst) { hoOpt.tstep = b.dataset.hst; sel = '[data-hst="' + b.dataset.hst + '"]'; }
+  else if (b.dataset.hw) { hPlayStop(); hoOpt.wheel = b.dataset.hw; sel = '[data-hw="' + b.dataset.hw + '"]'; }
+  else if (b.dataset.hwo) { hPlayStop(); hoOpt.outer = b.dataset.hwo; sel = '[data-hwo="' + b.dataset.hwo + '"]'; }
+  else { hPlayStop(); hoOpt.tdate = ''; hoOpt.ttime = ''; sel = '[data-hwd]'; }
   store.set('horo', hoOpt); hRedraw(sel);
 });
 document.getElementById('result').addEventListener('change', function(e){
-  if (!e.target.matches('[data-hwd]') || !current) return;
-  hoOpt.tdate = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : ''; store.set('horo', hoOpt); hRedraw('[data-hwd]');
+  if (!e.target.matches('[data-hwd],[data-hwt]') || !current) return;
+  hPlayStop();
+  if (e.target.matches('[data-hwd]')) { hoOpt.tdate = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : ''; if (!hoOpt.tdate) hoOpt.ttime = ''; }
+  else {
+    var tv = /^\d{1,2}:\d{2}$/.test(e.target.value) ? e.target.value : '';
+    if (tv && !hoOpt.tdate) { var t0 = hTarget(); hoOpt.tdate = t0.y + '-' + hP2(t0.m) + '-' + hP2(t0.d); }
+    hoOpt.ttime = tv;
+  }
+  store.set('horo', hoOpt); hRedraw(e.target.matches('[data-hwd]') ? '[data-hwd]' : '[data-hwt]');
 });
 function hRedraw(sel){
   var s = byId('h_chart');
