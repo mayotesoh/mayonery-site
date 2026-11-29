@@ -17,12 +17,11 @@ export default defineConfig({
             // そのため鑑定書は `/kanteisho/` という別の場所に置いてある
             // 合言葉つきのツール（/tool/<slug>/）も載せない。ブログの /blog/tool/ などを巻き込まないよう、
             // パスの先頭で判定する
-            // `/test/`（Notion通信テスト）と `/self-shindan/`（/shindan/ への転送）も載せない
+            // `/self-shindan/`（/shindan/ への転送）も載せない
             filter: (page) => {
                 const path = new URL(page).pathname;
                 return !page.includes('/kanteisho/')
                     && !path.startsWith('/tool/')
-                    && path !== '/test/'
                     && path !== '/self-shindan/';
             },
         }),

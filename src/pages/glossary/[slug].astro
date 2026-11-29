@@ -2,9 +2,11 @@
 import Layout from '../../layouts/Layout.astro';
 import LearnCta from '../../components/LearnCta.astro';
 import { safeFetchJson } from '../../lib/safeFetch';
+import { fetchBlocksMap } from '../../lib/notion';
 
 interface Props {
   term: any;
+  blocks: any[];
 }
 
 export async function getStaticPaths() {
@@ -41,11 +43,14 @@ export async function getStaticPaths() {
       return status !== '下書き';
     });
 
+    // 本文はここでまとめて取る（ページごとに1件ずつ取るとビルドが長くなる）
+    const blocksMap = await fetchBlocksMap(terms.map((t: any) => t.id), apiKey);
+
     return terms.map((term: any) => {
       const slug = term.properties['URLスラッグ']?.rich_text?.[0]?.plain_text || term.id;
       return {
         params: { slug: slug },
-        props: { term: term },
+        props: { term: term, blocks: blocksMap[term.id] || [] },
       };
     });
   } catch {
@@ -53,7 +58,7 @@ export async function getStaticPaths() {
   }
 }
 
-const { term } = Astro.props;
+const { term, blocks } = Astro.props;
 if (!term) return Astro.redirect('/404');
 
 // プロパティの取得
@@ -64,21 +69,7 @@ const category = catObj || '未分類';
 const meaning = term.properties['意味']?.rich_text?.[0]?.plain_text || '';
 const hillEnergy = term.properties['丘のエネルギー']?.rich_text?.[0]?.plain_text || '';
 
-// 🌟 本文（ブロック）の取得
-const apiKey = import.meta.env.NOTION_API_KEY;
-const blocksData = apiKey
-  ? await safeFetchJson<{ results?: any[] }>(
-      `https://api.notion.com/v1/blocks/${term.id}/children?page_size=100`,
-      {
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Notion-Version': '2022-06-28',
-        },
-      },
-      { results: [] }
-    )
-  : { results: [] };
-const blocks = blocksData.results || [];
+// 本文（ブロック）は getStaticPaths でまとめて取ってある
 
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
 // 検索結果とSNSに出る説明。「意味」があればそれを使う

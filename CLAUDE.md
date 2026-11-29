@@ -109,3 +109,19 @@
 - Astroのスターターの残骸（`BaseHead.astro`・`BlogPost.astro`・`Header.astro`・`Footer.astro`・`HeaderLink.astro`・`FormattedDate.astro`）は**削除した**。canonical/OGP はこれらではなく Layout にある
 - **未対応**：`src/pages/rss.xml.js` は使っていない content collection（`blog`）を見ているので、`/rss.xml` は0件のまま。
   ブログは Notion から取っているので、RSSを生かすなら `blog/index.astro` と同じ取り方に書き換える必要がある
+
+## ビルド時間と不要ファイル（2026-11-29 第4便）
+
+- **ビルドは約48秒 → 約18秒。** 用語集・ブログ・講座の本文（Notionのブロック）を、
+  ページを組み立てるときに1件ずつ取っていたのをやめ、**`getStaticPaths` の中でまとめて取る**ようにした
+  - 共通処理は `src/lib/notion.ts` の `fetchBlocksMap(ids, apiKey)`。同時実行は4本（Notionの429を避けるため。増やしても速くならない）
+  - 取った本文は props（`blocks`）でページに渡す。**ページ側で `safeFetchJson` を呼び直さないこと**
+  - クイズは本文を使っていないので対象外
+- **未参照の画像17枚（約5.9MB）を削除**（`public` が 21MB → 15MB）
+  - `mayonery.png`（控えは `../lp-honkouza/design/references/mayonery.png`。LPは `fv-mayonery.webp` を使う）
+  - `favicon.png`（288KB。表示には `favicon-48.png` を使う）
+  - 手相診断の旧PNG12枚（`lifeline_*.png` ほか）。今は `public/shindan/*.webp` を `/shindan/${Q.img}.webp` で読んでいる
+  - `image/no-image.png`、`blogimg/sindan.png`、`blogimg/手相のマヨネリ.png`
+  - **注意**：`public/shindan/*.webp` と `public/tarot-cards/*.webp` はJSでパスを組み立てているので、
+    ファイル名で grep しても見つからない。「未参照」と判定して消さないこと
+- **`/test/`（Notion通信テスト）は削除した。** 誰でも開けるURLにNotionの記事タイトルが出ていたため
