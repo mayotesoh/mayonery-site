@@ -44,7 +44,7 @@ export async function getStaticPaths() {
     });
 
     // 本文はここでまとめて取る（ページごとに1件ずつ取るとビルドが長くなる）
-    const blocksMap = await fetchBlocksMap(terms.map((t: any) => t.id), apiKey);
+    const blocksMap = await fetchBlocksMap(terms, apiKey);
 
     return terms.map((term: any) => {
       const slug = term.properties['URLスラッグ']?.rich_text?.[0]?.plain_text || term.id;

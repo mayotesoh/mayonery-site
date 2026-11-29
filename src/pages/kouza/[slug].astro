@@ -34,7 +34,7 @@ export async function getStaticPaths() {
     });
 
     // 本文はここでまとめて取る
-    const blocksMap = await fetchBlocksMap(courses.map((c: any) => c.id), apiKey);
+    const blocksMap = await fetchBlocksMap(courses, apiKey);
 
     return courses.map((course: any) => {
       const slug = course.properties['URLスラッグ']?.rich_text?.[0]?.plain_text || course.id;

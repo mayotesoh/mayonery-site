@@ -125,3 +125,17 @@
   - **注意**：`public/shindan/*.webp` と `public/tarot-cards/*.webp` はJSでパスを組み立てているので、
     ファイル名で grep しても見つからない。「未参照」と判定して消さないこと
 - **`/test/`（Notion通信テスト）は削除した。** 誰でも開けるURLにNotionの記事タイトルが出ていたため
+
+### 本文キャッシュ（2026-11-29 追記。429対策）
+
+並列で取るだけだと Notion に 429 を返され、**`retry-after: 36秒`** で止められてビルドが50〜100秒に伸びた。
+そこで `src/lib/notion.ts` が**前回取った本文をディスクに残し、`last_edited_time` が変わったページだけ取り直す**。
+
+- 置き場所は `.notion-cache/blocks.json`（.gitignore 済み）。GitHub Actions では `actions/cache` で回ごとに引き継ぐ
+  （キー `notion-blocks-${{ github.run_id }}`、`restore-keys: notion-blocks-`）
+- 実測：キャッシュなし約26秒 → **キャッシュありで約10秒**（もとは約48秒）
+- **キャッシュしないもの**
+  - 本文が空で返ってきたページ（取得失敗かもしれないので次回また取る）
+  - **Notion に直接上げた画像・ファイルを含むページ**。署名つきURLが1時間で切れるため、
+    キャッシュに残すと死んだURLをページに書いてしまう（`hasExpiringUrl`）。毎回取り直す
+- キャッシュを捨てたいときは `.notion-cache/` を消すだけ。消してもビルドは通る

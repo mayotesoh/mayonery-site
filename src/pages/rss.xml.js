@@ -56,7 +56,7 @@ export async function GET(context) {
 		.slice(0, 30); // RSSは直近30件まで
 
 	// 要約のために本文をまとめて取る（取れなくてもRSSは出す）
-	const blocksMap = apiKey ? await fetchBlocksMap(posts.map((p) => p.id), apiKey) : {};
+	const blocksMap = apiKey ? await fetchBlocksMap(posts, apiKey) : {};
 
 	return rss({
 		title: `${SITE_TITLE}｜ブログ`,

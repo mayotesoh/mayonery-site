@@ -32,6 +32,17 @@ jobs:
           ssh-key: ${{ secrets.KANTEI_DEPLOY_KEY }}
           path: .kantei
 
+      # Notion の本文（ブロック）をビルド間で持ち回る。
+      # 毎時の再ビルドで、変わっていないページは Notion に聞きにいかなくて済む（429 対策でもある）。
+      # 無くてもビルドは通る（その回だけ全件取りにいく）。
+      - name: Notion の本文キャッシュを復元
+        uses: actions/cache@v4
+        with:
+          path: .notion-cache
+          key: notion-blocks-${{ github.run_id }}
+          restore-keys: |
+            notion-blocks-
+
       - name: Install, build, and upload your site
         uses: withastro/action@v3
         with:
