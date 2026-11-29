@@ -437,6 +437,31 @@ dl.hasl dd{font-size:12.5px; color:var(--sub); padding:1px 0 7px 1em}
 .hbt{height:10px; border-radius:5px; background:var(--line); overflow:hidden} .hbt span{display:block; height:100%; border-radius:5px}
 .hbn{text-align:right; font-weight:700} .hbi{font-size:13px}
 /* 数秘術：運気のピラミッド */
+.kbwrap{overflow-x:auto}
+.kbsvg{display:block; width:100%; min-width:640px; max-width:900px; margin:0 auto}
+.kbsvg .kp{stroke:var(--ink); stroke-width:5; stroke-linecap:round}
+.kbsvg .km{stroke:var(--ink); stroke-width:1.5; opacity:.8}
+.kbsvg .kbv{stroke:var(--sub); stroke-width:1; stroke-dasharray:2 3; opacity:.6}
+.kbsvg .kbc{fill:var(--sub); opacity:.85}
+.kbsvg .kbc.pk,.kbsvg .kbc.st{fill:var(--accent); opacity:1}
+.kbsvg .kbn{fill:var(--paper); font-size:11px; font-weight:700; text-anchor:middle}
+.kbsvg .kbpn{fill:var(--sub); font-size:11px; text-anchor:middle}
+.kbsvg .kbst{fill:var(--accent); font-size:12px; font-weight:700; text-anchor:middle}
+.kbsvg .kbph{fill:var(--line); opacity:.6}
+.kbsvg .kbph.on{fill:var(--accent-soft); opacity:1}
+.kbsvg .kbpt{fill:var(--ink); font-size:12px; font-weight:700; text-anchor:middle}
+.kbsvg .kbnow{stroke:var(--accent); stroke-width:2}
+.kbsvg .kbnt{fill:var(--accent); font-size:11px; font-weight:700; text-anchor:middle}
+.kbk{display:inline-block; width:22px; height:0; border-top:5px solid var(--ink); vertical-align:middle; margin-right:5px}
+.kbk.m{border-top-width:1.5px}
+.hlegend i.kbk{width:22px; height:0; border-radius:0; background:none; vertical-align:middle}
+.khgrid{display:grid; grid-template-columns:minmax(220px,320px) 1fr; gap:10px 20px; align-items:start}
+@media (max-width:640px){ .khgrid{grid-template-columns:1fr} }
+.khsvg{display:block; width:100%; max-width:320px; margin:0 auto}
+.khsvg .khtri{fill:none; stroke:var(--line); stroke-width:6; stroke-linejoin:miter}
+.khsvg .khn{fill:var(--ink); font-size:24px; font-weight:700; text-anchor:middle; letter-spacing:-1px}
+.khsvg .khn.many{fill:var(--accent)}
+.khsvg .khn.none{opacity:.22; font-weight:400}
 .npyr{display:block; width:100%; max-width:520px; margin:2px auto 4px}
 .npyr line{stroke:var(--line); stroke-width:1.5}
 .npyr line.o{stroke-dasharray:4 4}
@@ -3542,6 +3567,8 @@ var DEBT_TEXT = {
   19: '何でも自分ひとりで抱えず、人の助けを受け入れることがテーマになりやすい、とされる数です。'
 };
 var TERM = {
+  'カバラ・ピラミッド': '運命数から、人生の山（ピラミッド）と追い風・足固めの3年のリズムを出す読み方です。スタートは「36 − 運命数（1桁にした数）」歳で、そこから9年ずつ出発期・発展期・充実期・完成期と進みます。',
+  'カバラホロスコープ': '生年月日の数字（0を除く）を3×3の盤に置き、多い数・ない数と、縦・横・斜めの列のそろい方から持ち味を読む方法です。',
   'ライフパスナンバー': '生年月日のすべての数字から出す、数秘術で最も重視される数。生まれ持った性質や、人生の道筋を表すとされます。',
   'バースデーナンバー': '生まれた日の数。生まれ持った才能や、ライフパスを補う持ち味を表すとされます。',
   'ディスティニーナンバー': '名前（ローマ字）のすべての文字から出す数。社会の中での役割や、表に出る力を表すとされます。エクスプレッションナンバーとも呼ばれます。',
@@ -3561,9 +3588,96 @@ var TERM = {
   '2人の数': '2人のライフパスナンバーを足して出す数。2人の関係そのものが持つテーマの目安として、参考に使われることがあります。'
 };
 
+// ---- カバラ・ピラミッドリズム（2026-11-29 本人依頼。年齢の区切りは本人の本の図に合わせた） ----
+// スタート＝36 − 運命数（11・22・33 も1桁にしてから引く＝本人指定）。山は18年で一巡（上り6年・下り6年・谷6年）。
+// 頂点はスタートの9年前・9年後・27年後。スタートから9年ずつ 出発期・発展期・充実期・完成期。
+// スタートからの3年ごとの区切りで、各9年の真ん中の3年がマイナス、ほかがプラス（スタート前は区別しない）。
+var KB_PHASE = ['出発期', '発展期', '充実期', '完成期'];
+var KB_POINTS = [-18, -15, -9, -3, 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36];
+// 流派：single＝1桁にして引く（既定・本人指定）／master＝マスターナンバーはそのまま引く（11→25・22→14）／ten＝さらに1を10・2を20とみる表（1→26・2→16）
+var KB_MODES = [['single', '1桁にして引く'], ['master', 'マスターはそのまま'], ['ten', '1→26・2→16の表']];
+function kabalaStart(lpn, mode){
+  var n1 = single(lpn);
+  if (mode === 'ten' && (lpn === 1 || lpn === 2)) return lpn === 1 ? 26 : 16;
+  if ((mode === 'master' || mode === 'ten') && (lpn === 11 || lpn === 22)) return 36 - lpn;   // 33 はどの出典にも記載がないので1桁にして引く
+  return 36 - n1;
+}
+function kabala(r, o){
+  o = o || {};
+  var n = single(r.lp.n), base = kabalaStart(r.lp.n, o.mode), S = typeof o.start === 'number' ? o.start : base;
+  return { n: n, lpn: r.lp.n, base: base, custom: S !== base, start: S, peaks: [S - 9, S + 9, S + 27], points: KB_POINTS.map(function(o){ return S + o; }),
+    phases: KB_PHASE.map(function(nm, i){ return { name: nm, from: S + 9 * i, to: S + 9 * (i + 1) }; }) };
+}
+function kabalaAt(kb, age){
+  var t = age - kb.start;
+  if (t < 0) return { phase: -1, plus: null, t: t };
+  if (t >= 36) return { phase: 4, plus: null, t: t };
+  var k = Math.floor(t / 3);
+  return { phase: Math.floor(t / 9), plus: k % 3 !== 1, from: kb.start + 3 * k, to: kb.start + 3 * k + 3, t: t };
+}
+function kabalaHeight(t){   // 山の高さ（0〜1）。t＝スタートからの年数
+  var w = ((t + 3) % 18 + 18) % 18, h = w < 6 ? 0 : w < 12 ? (w - 6) / 6 : (18 - w) / 6;
+  return h * (t < 0 ? 0.7 : t < 18 ? 1 : 0.82);
+}
+var KB_TEXT = {
+  before: 'スタート前の土台づくりの時期。思うように進まなくても、ここで蓄えた力や経験が後の山を高くします。',
+  '出発期': '自分の道を選んで動き出す9年。始めたことが後の頂点につながります。終わりの3年は頂点に向けた勝負どころ。',
+  '発展期': '頂点で手にしたものを広げていく9年。下り坂は失速ではなく、成果を形に落としていく時間です。',
+  '充実期': '積み上げたものが実りはじめ、3つめの頂点へ向かう9年。役割や立場が定まりやすい時期です。',
+  '完成期': 'これまでの歩みをまとめ、自分らしい形に仕上げる9年。人に渡せるものが増えていきます。',
+  after: '完成期を終え、ひとめぐりした後の時期。決まった山にとらわれず、自分の歩幅で次の目標を描けます。',
+  plus: '追い風の3年。動いたことが結果につながりやすい時期です。',
+  minus: '足元を固める3年。無理に広げるより、準備や見直しにあてると次のプラスが生きます。'
+};
+
+// ---- カバラホロスコープ（生年月日の数字を3×3の盤に置く。0は置かない） ----
+// 盤：上段 3・6・9／中段 2・5・8／下段 1・4・7
+var KH_LINES = [
+  { id: 'think',  name: '思考の列', nums: [3, 2, 1], kind: 'タテ' },
+  { id: 'will',   name: '意志の列', nums: [6, 5, 4], kind: 'タテ' },
+  { id: 'act',    name: '行動の列', nums: [9, 8, 7], kind: 'タテ' },
+  { id: 'mind',   name: '精神の列', nums: [3, 6, 9], kind: 'ヨコ' },
+  { id: 'soul',   name: '魂の列',   nums: [2, 5, 8], kind: 'ヨコ' },
+  { id: 'body',   name: '肉体の列', nums: [1, 4, 7], kind: 'ヨコ' },
+  { id: 'symp',   name: '同情の列', nums: [3, 5, 7], kind: 'ナナメ' },
+  { id: 'decide', name: '決断の列', nums: [1, 5, 9], kind: 'ナナメ' }
+];
+var KH_LINE_TEXT = {
+  think:  ['考える・感じる・言葉にするがそろい、ひらめきを筋道立てて伝えられます。企画や研究、ものを生み出す場で力が出ます。', 'じっくり考え込むより、まず動いて確かめるタイプ。やってみてから考えを整えるほうがうまくいきます。'],
+  will:   ['決めたことを形になるまで続ける粘りがあります。計画を立てて実行に移す力の列です。', '気持ちが揺れやすく、ひとりで続けるのは苦手。仲間や仕組みに支えてもらうと続きます。'],
+  act:    ['目標に向かって実際に動き、やり遂げる実行力があります。', '動き出すまでに時間がかかりがち。期限や最初の小さな一歩を決めると進みます。'],
+  mind:   ['頭の働きと理想がそろい、考えを深めて先を見通せます。', '理屈より実感で動くタイプ。書き出したり記録したりすると考えがまとまります。'],
+  soul:   ['気持ちが安定していて、人の気持ちにも寄り添えます。', '感情の波が表に出やすい面があります。気持ちを言葉にできる場を持つと落ち着きます。'],
+  body:   ['体を動かし、現実的に物事を進める力があります。手を使う仕事や実務に強い列です。', '現実の段取りが後回しになりがち。体を動かす習慣や、目に見える予定表が支えになります。'],
+  symp:   ['人の痛みに気づき、思いやりを行動に移せます。', '自分の考えを優先しやすい面があります。相手の立場を想像するひと手間が鍵です。'],
+  decide: ['決めたら迷わず進む決断力があります。', '決めるまでに迷いやすい面があります。期限を区切ると決めやすくなります。']
+};
+// 数ごと：[テーマ, 1個, 2個, 3個以上, なし]
+var KH_NUM_TEXT = {
+  1: ['自分を表す力', '気持ちや考えを自分の言葉で外に出せます。', '人前でも落ち着いて話せ、説明が上手です。', '言葉の力が強いぶん、話しすぎたり押しが強く出たりすることも。', '思いを口にするのは苦手でも、行動や作品で示せます。言葉にする練習が伸びしろです。'],
+  2: ['感じ取る力', '人の気持ちの動きに気づけます。', '勘が鋭く、場の空気を読むのがうまいです。', '感じ取りすぎて疲れやすい面も。ひとりで休む時間を大切に。', '気持ちより事実で判断しがち。相手の気持ちを尋ねるひと言が助けになります。'],
+  3: ['考える力・覚える力', '筋道立てて考え、覚えたことを生かせます。', '頭の回転が速く、発想が豊かです。', '考えが先走り、考えすぎて動けなくなることも。', '頭で考えるより体験から学ぶタイプ。メモや記録が味方です。'],
+  4: ['形にする力', '段取りを組み、手を動かして形にできます。', '几帳面で、実務や手先の腕が確かです。', 'こだわりが強く、決まったやり方を崩しにくい面も。', '細かい段取りは苦手。仕組みや道具に任せるとはかどります。'],
+  5: ['芯となる意志', '気持ちと行動をつなぐ芯があります。', '意志が強く、決めたことをやり抜けます。', '情熱が強いぶん、思い通りにならないと苛立ちやすい面も。', '周りに合わせやすく、迷いやすい面があります。小さなことから自分で決める練習が芯を育てます。'],
+  6: ['つくる力・育む力', '美しいものや居心地のよさをつくる感覚があります。', '身近な人を大切にし、面倒見がよいです。', '理想が高く、身近な人に求めすぎたり心配しすぎたりすることも。', '身の回りより外の世界に目が向きます。身近な人との時間を意識すると安定します。'],
+  7: ['経験から学ぶ力', '経験から学び、物事を深めていけます。', '一つのことを掘り下げる探究心があります。', '回り道や試練を通して学ぶ場面が多く、そのぶん深い知恵が残ります。', '物事を軽やかにこなせます。振り返りの時間をとると学びが身につきます。'],
+  8: ['自分で立つ力', '自分のことを自分で管理し、責任を持てます。', '計画を立てて人や物事をまとめる力があります。', '自立心が強すぎて、人に頼るのが苦手な面も。', '細かい管理は苦手でも柔軟です。お金や時間を見える形にすると助けになります。'],
+  9: ['理想を描く力', '大きな目標や人の役に立つことに心が向きます。', '志が高く、責任感が強いです。', '理想を追うあまり、現実とのずれに悩むことも。', '目の前のことを大事にする現実派。少し先の目標を描くと力が出ます。']
+};
+function kabalaGrid(b){
+  var digits = (String(b.y) + String(b.m) + String(b.d)).split('').map(Number), cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  digits.forEach(function(x){ cnt[x]++; });
+  var lines = KH_LINES.map(function(L){
+    var have = L.nums.filter(function(x){ return cnt[x] > 0; }).length;
+    return { id: L.id, name: L.name, nums: L.nums, kind: L.kind, have: have, state: have === 3 ? 'full' : have === 0 ? 'empty' : 'part' };
+  });
+  return { digits: digits, count: cnt, zeros: cnt[0], lines: lines };
+}
+
 var API = {
   calc: calc, personal: personal, personalYear: personalYear, cycleOf: cycleOf, pyYearOf: pyYearOf, ageAt: ageAt, periodAt: periodAt, compat: compat,
   reduce: reduce, digitSum: digitSum, parseName: parseName, kanaToRomaji: kanaToRomaji, letterValue: letterValue, mastersOf: mastersOf,
+  kabala: kabala, kabalaStart: kabalaStart, KB_MODES: KB_MODES, kabalaAt: kabalaAt, kabalaHeight: kabalaHeight, kabalaGrid: kabalaGrid, KB_TEXT: KB_TEXT, KH_LINES: KH_LINES, KH_LINE_TEXT: KH_LINE_TEXT, KH_NUM_TEXT: KH_NUM_TEXT,
   NUM: NUM, CHALLENGE0: CHALLENGE0, DEBT_TEXT: DEBT_TEXT, TERM: TERM
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
@@ -4106,6 +4220,8 @@ var SECTIONS = [
   { id:'n_core',   sys:'suhi', label:'主な数',         basic:true,  render:function(r){ return renderNumCore(r); }, wide:true },
   { id:'n_cycle',  sys:'suhi', label:'パーソナルイヤー', basic:true,  render:function(r){ return renderNumCycle(r); }, wide:true },
   { id:'n_period', sys:'suhi', label:'ピナクル・チャレンジ', basic:true, render:function(r){ return renderNumPeriod(r); }, wide:true },
+  { id:'n_kabala', sys:'suhi', label:'カバラ・ピラミッド', basic:true, render:function(r){ return renderNumKabala(r); }, wide:true },
+  { id:'n_khoro',  sys:'suhi', label:'カバラホロスコープ', basic:true, render:function(r){ return renderNumKhoro(r); }, wide:true },
   { id:'n_name',   sys:'suhi', label:'名前の数の内訳',   basic:false, render:function(r){ return renderNumName(r); } },
   { id:'n_aishou', sys:'suhi', label:'相性（2人の数）',  basic:true,  pair:true, render:null, wide:true },
   { id:'n_kaisetsu', sys:'suhi', label:'解説',          basic:true,  render:function(r){ return renderNumKaisetsu(r); }, wide:true },
@@ -4356,7 +4472,7 @@ document.getElementById('birth').addEventListener('input', function(){ showHint(
 var WIDE = window.matchMedia ? window.matchMedia('(min-width:641px)').matches : true;
 document.getElementById('adv').open = WIDE;
 document.getElementById('pbox').open = WIDE;
-var SHORT = { s_meishiki:'命式', s_gogyo:'五行', s_daiun:'大運', s_saiun:'歳運', s_shinsatsu:'神殺', y_core:'本命宿', y_sanku:'三九', y_unsei:'日運', y_aishou:'相性', y_index:'索引', z_ban:'命盤', z_stars:'十二宮', z_unsei:'大限', z_kaisetsu:'解説', z_index:'索引', s_aishou:'相性', s_kaisetsu:'解説', s_index:'索引', k_core:'九星', k_board:'盤', k_today:'方位', k_doukai:'年運', k_aishou:'相性', k_kaisetsu:'解説', k_index:'索引', h_chart:'図', h_planets:'天体', h_houses:'ハウス', h_aspects:'アスペクト', h_balance:'元素', h_transit:'今', h_aishou:'相性', h_kaisetsu:'解説', h_index:'索引', m_gokaku:'五格', m_moji:'画数', m_sansai:'三才', m_inyou:'陰陽', m_aishou:'相性', m_kaisetsu:'解説', m_index:'索引', info:'基本', n_core:'主な数', n_cycle:'イヤー', n_period:'ピナクル', n_name:'名前', n_aishou:'相性', n_kaisetsu:'解説', n_index:'索引', kaisetsu:'解説', glossary:'索引', inzan:'陰占', yousen:'陽占', daiun:'大運', nenun:'年運', getsuun:'月運', nichiun:'日運', tenchu:'天中殺', isou:'位相法', ijou:'異常干支', suuri:'数理法', shugo:'守護神', sainou:'才能', aishou:'相性' };
+var SHORT = { s_meishiki:'命式', s_gogyo:'五行', s_daiun:'大運', s_saiun:'歳運', s_shinsatsu:'神殺', y_core:'本命宿', y_sanku:'三九', y_unsei:'日運', y_aishou:'相性', y_index:'索引', z_ban:'命盤', z_stars:'十二宮', z_unsei:'大限', z_kaisetsu:'解説', z_index:'索引', s_aishou:'相性', s_kaisetsu:'解説', s_index:'索引', k_core:'九星', k_board:'盤', k_today:'方位', k_doukai:'年運', k_aishou:'相性', k_kaisetsu:'解説', k_index:'索引', h_chart:'図', h_planets:'天体', h_houses:'ハウス', h_aspects:'アスペクト', h_balance:'元素', h_transit:'今', h_aishou:'相性', h_kaisetsu:'解説', h_index:'索引', m_gokaku:'五格', m_moji:'画数', m_sansai:'三才', m_inyou:'陰陽', m_aishou:'相性', m_kaisetsu:'解説', m_index:'索引', info:'基本', n_core:'主な数', n_cycle:'イヤー', n_period:'ピナクル', n_kabala:'カバラ', n_khoro:'カバラ盤', n_name:'名前', n_aishou:'相性', n_kaisetsu:'解説', n_index:'索引', kaisetsu:'解説', glossary:'索引', inzan:'陰占', yousen:'陽占', daiun:'大運', nenun:'年運', getsuun:'月運', nichiun:'日運', tenchu:'天中殺', isou:'位相法', ijou:'異常干支', suuri:'数理法', shugo:'守護神', sainou:'才能', aishou:'相性' };
 function buildNav(){
   var nav = document.getElementById('bnav');
   if (!current) { nav.innerHTML = ''; return; }
@@ -5299,6 +5415,10 @@ if (!store.get('seen_shinsatsu', false)) {
   if (visible.indexOf('s_meishiki') >= 0 && visible.indexOf('s_shinsatsu') < 0) visible.splice(visible.indexOf('s_meishiki') + 1, 0, 's_shinsatsu');
   store.set('visible', visible); store.set('seen_shinsatsu', true);
 }
+if (!store.get('seen_kabala', false)) {   // カバラ・ピラミッド／カバラホロスコープ（2026-11-29 追加）は、ピナクルを表示している人にだけ加える
+  ['n_khoro', 'n_kabala'].forEach(function(id){ if (visible.indexOf('n_period') >= 0 && visible.indexOf(id) < 0) visible.splice(visible.indexOf('n_period') + 1, 0, id); });
+  store.set('visible', visible); store.set('seen_kabala', true);
+}
 ['kyusei', 'shichu', 'horo', 'seimei', 'shibi', 'sukuyo'].forEach(function(sy){
   if (store.get('seen_' + sy, false)) return;
   SECTIONS.forEach(function(s){ if (s.sys === sy && s.basic && visible.indexOf(s.id) < 0) visible.push(s.id); });
@@ -5574,6 +5694,94 @@ function renderNumPeriod(nr){
   h += '</table></div>';
   var q = nr.parts;
   return h + '<p class="note">生まれた月・日・年をそれぞれ1桁にすると 月' + q.m + '・日' + q.d + '・年' + q.y + '。ピナクルは第1期＝月＋日、第2期＝日＋年、第3期＝第1期＋第2期、第4期＝月＋年。チャレンジは同じ組み合わせの差です。第1期の終わりは「36 − ライフパス（1桁にした数）」＝' + nr.periods[0].to + '歳で、以降は9年ずつ。第4期は生涯続きます。今は満' + age + '歳です。</p>';
+}
+
+
+// ---- カバラ・ピラミッド（2026-11-29 本人依頼。本の図と同じ山の形・太線＝プラスのサイクル） ----
+var kbOpt = Object.assign({ mode: 'single', adj: {} }, store.get('kabala', {}));   // 流派と、運命数ごとのスタート年齢の手直し
+function renderNumKabala(nr){
+  var adj = kbOpt.adj[kbOpt.mode + ':' + nr.lp.n];
+  var kb = NUMR.kabala(nr, { mode: kbOpt.mode, start: typeof adj === 'number' ? adj : undefined }), S = kb.start, age = nAge(nr), now = NUMR.kabalaAt(kb, age), by = nr.birth.y, T = NUMR.KB_TEXT;
+  var a0 = S - 21, a1 = S + 39, X0 = 16, W = 760, xs = function(a){ return X0 + (a - a0) / (a1 - a0) * W; };
+  var YB = 170, AMP = 120, ys = function(a){ return YB - NUMR.kabalaHeight(a - S) * AMP; };
+  var h = '<svg class="kbsvg" viewBox="0 0 792 268" role="img" aria-label="カバラ・ピラミッド：' + S + '歳スタート、頂点は' + kb.peaks.join('・') + '歳">';
+  for (var a = a0; a < a1; a += 3) {
+    var t = a - S, thick = t >= 0 && t < 36 && Math.floor(t / 3) % 3 !== 1;
+    h += '<line x1="' + xs(a).toFixed(1) + '" y1="' + ys(a).toFixed(1) + '" x2="' + xs(a + 3).toFixed(1) + '" y2="' + ys(a + 3).toFixed(1) + '" class="' + (thick ? 'kp' : 'km') + '"/>';
+  }
+  ['第1', '第2', '第3'].forEach(function(nm, i){ var p = kb.peaks[i]; h += '<text x="' + xs(p) + '" y="' + (YB - 22) + '" class="kbpn">' + nm + 'ピラミッド</text>'; });
+  kb.points.forEach(function(p){
+    if (p < 0) return;
+    var pk = kb.peaks.indexOf(p) >= 0, st = p === S, x = xs(p).toFixed(1), y = ys(p).toFixed(1);
+    h += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (YB + 26) + '" class="kbv"/>';
+    h += '<circle cx="' + x + '" cy="' + (YB + 40) + '" r="12" class="kbc' + (pk ? ' pk' : '') + (st ? ' st' : '') + '"/><text x="' + x + '" y="' + (YB + 44) + '" class="kbn">' + p + '</text>';
+    if (pk) h += '<circle cx="' + x + '" cy="' + (+y - 18) + '" r="12" class="kbc pk"/><text x="' + x + '" y="' + (+y - 14) + '" class="kbn">' + p + '</text>';
+  });
+  h += '<text x="' + xs(S) + '" y="' + (YB + 70) + '" class="kbst">スタート</text>';
+  kb.phases.forEach(function(ph, i){
+    var x1 = xs(ph.from), x2 = xs(ph.to), on = now.phase === i;
+    h += '<rect x="' + (x1 + 1).toFixed(1) + '" y="' + (YB + 76) + '" width="' + (x2 - x1 - 2).toFixed(1) + '" height="20" rx="4" class="kbph' + (on ? ' on' : '') + '"/><text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (YB + 90) + '" class="kbpt">' + ph.name + '</text>';
+  });
+  if (age >= a0 && age <= a1) { var xa = xs(age).toFixed(1); h += '<line x1="' + xa + '" y1="14" x2="' + xa + '" y2="' + (YB + 26) + '" class="kbnow"/><text x="' + xa + '" y="11" class="kbnt">今 ' + age + '歳</text>'; }
+  h += '</svg>';
+  var out = '<h2>カバラ・ピラミッド <small>運命数 ' + kb.lpn + '・' + S + '歳スタート</small></h2>';
+  out += '<div class="hwheel"><div class="gtabs" role="group" aria-label="スタートの出し方（流派）">' + NUMR.KB_MODES.map(function(x){ return '<button type="button" data-kbm="' + x[0] + '" aria-pressed="' + (kbOpt.mode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
+    + '<span class="hwdate">スタート <span class="hplay"><button type="button" data-kbs="-1" title="1歳早く">◀</button></span><b>' + S + '歳</b><span class="hplay"><button type="button" data-kbs="1" title="1歳遅く">▶</button></span>'
+    + (kb.custom ? ' <button type="button" class="linkbtn" data-kbs="0">流派の値（' + kb.base + '歳）に戻す</button>' : '') + '</span></div>';
+  out += '<div class="kbwrap">' + h + '</div>';
+  out += '<p class="hlegend"><span><i class="kbk p"></i>プラスのサイクル（追い風）</span><span><i class="kbk m"></i>マイナスのサイクル（足固め）</span></p>';
+  var cur = now.phase < 0 ? ['スタート前（' + S + '歳まで）', T.before] : now.phase > 3 ? ['完成期のあと（' + (S + 36) + '歳〜）', T.after] : [kb.phases[now.phase].name + '（' + kb.phases[now.phase].from + '〜' + kb.phases[now.phase].to + '歳）', T[kb.phases[now.phase].name]];
+  out += '<dl class="kv"><dt>今の時期</dt><dd><b>' + cur[0] + '</b><br>' + cur[1] + '</dd>';
+  if (now.plus !== null) out += '<dt>今の3年</dt><dd><b>' + (now.plus ? 'プラス' : 'マイナス') + 'のサイクル（' + now.from + '〜' + now.to + '歳・' + (by + now.from) + '〜' + (by + now.to) + '年）</b><br>' + (now.plus ? T.plus : T.minus) + '</dd>';
+  out += '</dl><div style="overflow-x:auto"><table class="daiun"><tr><th>時期</th><th>年齢</th><th>西暦</th><th>読み方</th></tr>';
+  out += '<tr><td' + (now.phase < 0 ? ' class="now"' : '') + '>スタート前</td><td>〜' + S + '歳</td><td>〜' + (by + S) + '</td><td>' + T.before + '</td></tr>';
+  kb.phases.forEach(function(ph, i){ var on = now.phase === i; out += '<tr><td' + (on ? ' class="now"' : '') + '>' + ph.name + (on ? ' <span class="tag">今</span>' : '') + '</td><td>' + ph.from + '〜' + ph.to + '歳</td><td>' + (by + ph.from) + '〜' + (by + ph.to) + '</td><td>' + T[ph.name] + '</td></tr>'; });
+  out += '</table></div>';
+  return out + '<p class="note">' + nT('カバラ・ピラミッド') + 'のスタートは「36 − 運命数」歳。' + (kbOpt.mode === 'single' ? '11・22・33 も1桁にしてから引いています' : kbOpt.mode === 'master' ? '11・22・33 は1桁にせずそのまま引いています（11→25歳・22→14歳）' : '11・22 はそのまま引き、1は26歳・2は16歳とする表に合わせています') + '。流派はカードの上で切り替えられ、◀ ▶ でスタートの年齢を1歳ずつ手直しできます（手直しは流派と運命数ごとに覚えます）' + (kb.custom ? '。今は手直ししたスタートで出しています' : '') + '。山の頂点はスタートの9年前・9年後・27年後で、上り6年・下り6年・谷6年の18年でひとめぐりします。スタートからは3年ごとに区切り、各9年の真ん中の3年がマイナス、ほかがプラスのサイクルです。</p>';
+}
+// ---- カバラホロスコープ（生年月日の数字を3×3の盤に。ダビデの星の図に重ねて描く） ----
+document.getElementById('result').addEventListener('click', function(e){
+  var b = e.target.closest('[data-kbm],[data-kbs]');
+  if (!b || !current) return;
+  var sel, sec = b.closest('section'), pi = sec ? +sec.dataset.p : 0, nr = people[pi] && people[pi].num;
+  if (b.dataset.kbm) { kbOpt.mode = b.dataset.kbm; sel = '[data-kbm="' + b.dataset.kbm + '"]'; }
+  else if (nr) {
+    var key = kbOpt.mode + ':' + nr.lp.n, v = +b.dataset.kbs, base = NUMR.kabalaStart(nr.lp.n, kbOpt.mode), cur = typeof kbOpt.adj[key] === 'number' ? kbOpt.adj[key] : base;
+    if (v === 0) delete kbOpt.adj[key]; else { cur = Math.max(1, Math.min(60, cur + v)); if (cur === base) delete kbOpt.adj[key]; else kbOpt.adj[key] = cur; }
+    sel = '[data-kbs="' + (v || 1) + '"]';
+  }
+  store.set('kabala', kbOpt);
+  var s = byId('n_kabala');
+  document.querySelectorAll('#result section[data-sec="n_kabala"]').forEach(function(x){ x.innerHTML = cardInner(s, +x.dataset.p); autoGloss(x); });
+  var nb = document.querySelector('#result section[data-sec="n_kabala"][data-p="' + pi + '"] ' + sel) || document.querySelector('#result section[data-sec="n_kabala"] ' + sel); if (nb) nb.focus();
+});
+function renderNumKhoro(nr){
+  var g = NUMR.kabalaGrid(nr.birth), c = g.count, NT = NUMR.KH_NUM_TEXT, LT = NUMR.KH_LINE_TEXT;
+  var P = { 3: [62, 44], 6: [150, 66], 9: [238, 44], 2: [22, 152], 5: [150, 152], 8: [278, 152], 1: [62, 262], 4: [150, 240], 7: [238, 262] };
+  var h = '<svg class="khsvg" viewBox="-14 0 328 300" role="img" aria-label="カバラホロスコープの盤"><polygon points="150,24 40,218 260,218" class="khtri"/><polygon points="150,280 40,86 260,86" class="khtri"/>';
+  for (var n = 1; n <= 9; n++) {
+    var k = c[n], txt = k ? (k <= 4 ? new Array(k + 1).join(String(n)) : n + '×' + k) : String(n);
+    h += '<text x="' + P[n][0] + '" y="' + (P[n][1] + 8) + '" class="khn' + (k ? '' : ' none') + (k >= 3 ? ' many' : '') + '">' + txt + '</text>';
+  }
+  h += '</svg>';
+  var digs = g.digits.join('');
+  var out = '<h2>カバラホロスコープ <small>' + nr.birth.y + '年' + nr.birth.m + '月' + nr.birth.d + '日の数字</small></h2><div class="khgrid"><div>' + h + '<p class="note" style="text-align:center;margin:0">薄い数字は生年月日にない数</p></div><div>';
+  out += '<h3 class="hh3">列（3つそろう＝強み、3つとも空き＝課題）</h3><table class="daiun khl"><tr><th>列</th><th>数</th><th></th></tr>';
+  g.lines.forEach(function(L){
+    var st = L.state === 'full' ? '<span class="tag">そろう</span>' : L.state === 'empty' ? '<span class="tag alert">空き</span>' : '<small style="color:var(--sub)">' + L.have + '/3</small>';
+    out += '<tr><td>' + L.name + ' <small style="color:var(--sub)">' + L.kind + '</small></td><td>' + L.nums.map(function(x){ return c[x] ? '<b>' + x + '</b>' : '<span style="opacity:.35">' + x + '</span>'; }).join('・') + '</td><td>' + st + '</td></tr>';
+  });
+  out += '</table>';
+  var full = g.lines.filter(function(L){ return L.state !== 'part'; });
+  if (full.length) { out += '<dl class="kv hasl">'; full.forEach(function(L){ out += '<dt>' + L.name + (L.state === 'full' ? 'がそろう' : 'が空き') + '</dt><dd>' + LT[L.id][L.state === 'full' ? 0 : 1] + '</dd>'; }); out += '</dl>'; }
+  else out += '<p class="note">3つそろう列も、3つとも空きの列もありません。偏りが少なく、どの面もほどほどに使える形です。</p>';
+  out += '</div></div><h3 class="hh3">数ごとの持ち味</h3><div style="overflow-x:auto"><table class="daiun khn2"><tr><th>数</th><th>個数</th><th>読み方</th></tr>';
+  for (n = 1; n <= 9; n++) {
+    var t = NT[n], k2 = c[n], tx = k2 === 0 ? t[4] : k2 === 1 ? t[1] : k2 === 2 ? t[2] : t[3];
+    out += '<tr><td><b>' + n + '</b> <small style="color:var(--sub)">' + t[0] + '</small></td><td>' + (k2 ? k2 + '個' : '<span class="tag alert">なし</span>') + '</td><td>' + tx + '</td></tr>';
+  }
+  out += '</table></div>';
+  return out + '<p class="note">' + nT('カバラホロスコープ') + 'は、生年月日の数字（' + digs + '）を、上段3・6・9、中段2・5・8、下段1・4・7の盤に置いたものです。0は置きません' + (g.zeros ? '（この生年月日には0が' + g.zeros + '個）' : '') + '。同じ数が重なるほどその力が強く、ない数は伸びしろとして読みます。列は3つそろうと強み、3つとも空きだと課題とみます。</p>';
 }
 
 // ---- 名前の数の内訳 ----
