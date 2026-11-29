@@ -79,9 +79,16 @@ const blocksData = apiKey
     )
   : { results: [] };
 const blocks = blocksData.results || [];
+
+const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
+// 検索結果とSNSに出る説明。「意味」があればそれを使う
+const metaHead = `${name}${reading ? `（${reading}）` : ''}の意味と見方。`;
+const metaDescription = meaning
+  ? cut((metaHead + meaning).replace(/\s+/g, ' '), 120)
+  : `${metaHead}手相のマヨネリの手相用語集。カテゴリは「${category}」です。`;
 ---
 
-<Layout title={`${name} | 手相用語集`}>
+<Layout title={`${name} | 手相用語集`} description={metaDescription} ogType="article">
     <article class="glossary-detail-container">
         
         <div class="back-link-top">

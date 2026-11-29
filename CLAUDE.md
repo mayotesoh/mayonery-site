@@ -93,3 +93,19 @@
 - ページ切り替え（ClientRouter）対応：`<script is:inline data-astro-rerun>` ＋ `setupTarot()` ＋ `app.dataset.tarotBound`。
   **`define:vars` は使わないこと**（トップレベルの `const` が再実行で衝突する）。データは `<script type="application/json" id="tarotDeckData">` から読む
 - ナビ「無料で学ぶ▾」に「🃏 思考整理タロット」を追加（それまで `/tarot` はどこからもリンクされていなかった）
+
+## メタ情報（canonical・OGP・description）2026-11-29 第3便
+
+- **`src/layouts/Layout.astro` が全部まとめて出す。** ページ側は `<Layout title="…" description="…">` を渡すだけ
+  - 渡せるもの：`title`／`description`（省略時は `consts.ts` の `SITE_DESCRIPTION`）／`image`（省略時は `/ogp-default.png`）／`noindex`／`ogType`（記事は `"article"`）
+  - 出るもの：canonical、`<link rel="sitemap">`、og:type/site_name/locale/url/title/description/image、twitter:card（summary_large_image）ほか
+- **OGP既定画像は `public/ogp-default.png`（1200×630）。** sharp のSVG描画で作った（本文は `手相のマヨネリ／根本解決の手相鑑定・手相講座／mayonery.jp`）。
+  作り直すときは同じ手でよい（WindowsのYu Gothicが使える）
+- LP3本は Astro を通さないので、**`public/lp/*/index.html` の `<head>` に直書き**。それぞれ `ogp.png`（色違い：深緑／藍／栗）を同じフォルダに置いてある
+- 動的ページの description
+  - ブログ：本文のはじめの段落から118字。**アイキャッチをOGPに使うのは、Notionの `rich_text` にURLを直接入れた場合だけ**（`files` の署名つきURLは1時間で切れるため）
+  - 用語集：「名前（読み）の意味と見方。」＋「意味」／クイズ：問題文／講座：タイトル＋レベル＋価格＋本文はじめ
+- `/test/`（Notion通信テスト）と `/self-shindan/`（転送）は **noindex ＋ sitemap から除外**（`astro.config.mjs` の `filter`）
+- Astroのスターターの残骸（`BaseHead.astro`・`BlogPost.astro`・`Header.astro`・`Footer.astro`・`HeaderLink.astro`・`FormattedDate.astro`）は**削除した**。canonical/OGP はこれらではなく Layout にある
+- **未対応**：`src/pages/rss.xml.js` は使っていない content collection（`blog`）を見ているので、`/rss.xml` は0件のまま。
+  ブログは Notion から取っているので、RSSを生かすなら `blog/index.astro` と同じ取り方に書き換える必要がある

@@ -65,11 +65,13 @@ const categories = post.properties['カテゴリー']?.multi_select?.map((t: any
 // 🌟 空欄なら自動でマヨネリアイコンになる強力なコード
 const eyecatchProp = post.properties['アイキャッチ'];
 let eyecatchUrl = '/eyecatch-default.webp'; // 👈 デフォルト画像
+// Notion の files は1時間で切れる署名つきURLなので、OGP には使えない（rich_text で直接入れたURLだけ使う）
+let eyecatchIsStable = false;
 
 if (eyecatchProp) {
     if (eyecatchProp.type === 'rich_text' && eyecatchProp.rich_text.length > 0) {
         const textUrl = eyecatchProp.rich_text[0].plain_text.trim();
-        if (textUrl !== "") eyecatchUrl = textUrl;
+        if (textUrl !== "") { eyecatchUrl = textUrl; eyecatchIsStable = true; }
     } else if (eyecatchProp.type === 'files' && eyecatchProp.files.length > 0) {
         eyecatchUrl = eyecatchProp.files[0].type === 'file' ? eyecatchProp.files[0].file.url : eyecatchProp.files[0].external?.url;
     }
@@ -90,9 +92,25 @@ const blocksData = apiKey
     )
   : { results: [] };
 const blocks = blocksData.results || [];
+
+// 検索結果とSNSに出る説明。本文のはじめの段落から作る
+const firstText = blocks
+  .filter((b: any) => b.type === 'paragraph' && b.paragraph?.rich_text?.length)
+  .map((b: any) => b.paragraph.rich_text.map((t: any) => t.plain_text).join(''))
+  .join(' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const metaDescription = firstText
+  ? (firstText.length > 118 ? firstText.slice(0, 118) + '…' : firstText)
+  : `${title}｜手相のマヨネリのブログ。鑑定や講座の中で話している、手相の読み方の考え方を記事にしています。`;
 ---
 
-<Layout title={`${title} | マヨネリブログ`}>
+<Layout
+  title={`${title} | マヨネリブログ`}
+  description={metaDescription}
+  image={eyecatchIsStable ? eyecatchUrl : undefined}
+  ogType="article"
+>
     <article class="single-post-container">
         <header class="post-header">
             <div class="post-eyecatch-wrapper">

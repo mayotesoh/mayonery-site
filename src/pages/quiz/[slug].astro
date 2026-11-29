@@ -67,7 +67,13 @@ const correctIndex = Number(String(correctAnswer).replace(/[^0-9]/g, '')) - 1;
 const correctText = choices[correctIndex] || correctAnswer;
 ---
 
-<Layout title={`${question} | 手相クイズ`}>
+<Layout
+    title={`${question} | 手相クイズ`}
+    description={(() => {
+        const d = `手相クイズ：${question} 4つの選択肢から選んで、解説で読み方を確かめられます。手相のマヨネリの無料クイズ。`.replace(/\s+/g, ' ');
+        return d.length > 120 ? d.slice(0, 120) + '…' : d;
+    })()}
+>
     <div class="container page-container">
         
         <div class="quiz-box">

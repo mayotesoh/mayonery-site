@@ -1,12 +1,30 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import { LINE_OFFICIAL_URL } from '../consts';
+import { LINE_OFFICIAL_URL, SITE_TITLE, SITE_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from '../consts';
 
 export interface Props {
     title: string;
+    /** そのページの説明。省略するとサイト共通の説明になる（検索結果とSNSに出る） */
+    description?: string;
+    /** OGP画像のパス。省略すると /ogp-default.png */
+    image?: string;
+    /** true にすると検索エンジンに載せない */
+    noindex?: boolean;
+    /** 記事ページは "article" */
+    ogType?: string;
 }
 
-const { title } = Astro.props;
+const {
+    title,
+    description = SITE_DESCRIPTION,
+    image = DEFAULT_OG_IMAGE,
+    noindex = false,
+    ogType = 'website',
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL(SITE_URL);
+const canonicalURL = new URL(Astro.url.pathname, siteBase).href;
+const ogImageURL = new URL(image, siteBase).href;
 
 const snsLinks = [
     { 
@@ -46,9 +64,32 @@ const snsLinks = [
     <link rel="icon" type="image/png" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
-    
+
     <meta name="google-site-verification" content="v36FgD4lPTk6uUfoFz586FrpHBjApqYvEr0a0pm07N4" />
-    <meta name="description" content="手相はその人の鏡であり、現状や設計（役割）を見るものです。自分に合った設計を知り、キャラクターの使い方を理解することで、悩みや不安を解消。明るくポジティブな根本解決の手相鑑定・講座をお届けします。" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    {image === DEFAULT_OG_IMAGE && (
+        <>
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+        </>
+    )}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@mayotesoh" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RYWED1P97W"></script>
     <script is:inline>

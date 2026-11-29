@@ -36,7 +36,10 @@ const posts = allPosts.filter((post: any) => {
 const allTags = [...new Set(posts.flatMap((post: any) => post.properties['カテゴリー']?.multi_select?.map((t: any) => t.name) || []))].filter(Boolean);
 ---
 
-<Layout title="ブログ | マヨネリ">
+<Layout
+    title="ブログ | 手相のマヨネリ"
+    description="手相のマヨネリのブログ。鑑定や講座の中で話していること、手相の読み方の考え方を記事にしています。"
+>
     <section class="blog-container">
         <h1 class="page-title">ブログ</h1>
         

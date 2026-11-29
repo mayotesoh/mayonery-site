@@ -77,9 +77,23 @@ const blocksData = apiKey
     )
   : { results: [] };
 const blocks = blocksData.results || [];
+
+// 検索結果とSNSに出る説明。本文のはじめの段落から作る
+const firstText = blocks
+  .filter((b: any) => b.type === 'paragraph' && b.paragraph?.rich_text?.length)
+  .map((b: any) => b.paragraph.rich_text.map((t: any) => t.plain_text).join(''))
+  .join(' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const metaDescription = (
+  firstText
+    ? `${title}（${level}）${price ? '／' + price : ''}。${firstText}`
+    : `${title}（${level}）${price ? '／' + price : ''}。手相のマヨネリの手相講座。内容と進め方、お申し込みの流れをまとめています。`
+);
+const metaDescriptionCut = metaDescription.length > 120 ? metaDescription.slice(0, 120) + '…' : metaDescription;
 ---
 
-<Layout title={`${title} | マヨネリ手相講座`}>
+<Layout title={`${title} | マヨネリ手相講座`} description={metaDescriptionCut}>
     <article class="single-course-container container">
         
         <div class="back-link-top">
