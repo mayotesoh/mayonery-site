@@ -211,22 +211,24 @@
   //
   // 指の丘の下端と火星丘の下端は、親指側と小指側で高さが違う。
   // 2つの値を持ち、間は u について直線でつなぐ。
+  // 2026-12-02 に先生が校正した値。仮置きではなく、これが正本。
+  // 診断ツールもこの数値を使う。勝手に丸めないこと。
   var DEF = {
-    vFingerThumb: 0.22,  // 指の丘の下端・親指側 ＝ 頭脳線・生命線の起点  ★最重要
-    vFingerPinky: 0.22,  // 指の丘の下端・小指側 ＝ 感情線の起点          ★最重要
-    vMarsThumb:   0.46,  // 第一火星丘の下端（親指側）
-    vMarsPinky:   0.46,  // 第二火星丘の下端（小指側）
-    vChi:         0.74,  // 地丘の上端
-    uMars1:       0.22,  // 第一火星丘の内側
-    uMars2:       0.78,  // 第二火星丘の内側
-    uVenus:       0.30,  // 金星丘の内側
-    uMoon:        0.70,  // 月丘の内側
-    uChiL:        0.30,  // 地丘の左端
-    uChiR:        0.70,  // 地丘の右端
-    // 指の丘のよこ境目。既定は②③から測るので、手で決めたいときだけ使う
-    uF1:          0.25,
-    uF2:          0.50,
-    uF3:          0.75
+    vFingerThumb: 0.14,   // 指の丘の下端・親指側 ＝ 頭脳線・生命線の起点  ★最重要
+    vFingerPinky: 0.205,  // 指の丘の下端・小指側 ＝ 感情線の起点          ★最重要
+    vMarsThumb:   0.31,   // 第一火星丘の下端（親指側）
+    vMarsPinky:   0.395,  // 第二火星丘の下端（小指側）
+    vChi:         0.605,  // 地丘の上端
+    uMars1:       0.30,   // 第一火星丘の内側
+    uMars2:       0.66,   // 第二火星丘の内側
+    uVenus:       0.435,  // 金星丘の内側
+    uMoon:        0.655,  // 月丘の内側
+    uChiL:        0.26,   // 地丘の左端
+    uChiR:        0.775,  // 地丘の右端
+    // 指の丘のよこ境目。②③から測るのではなく全員共通の定数を使う（本人決定）
+    uF1:          0.245,
+    uF2:          0.5046,
+    uF3:          0.76
   };
 
   var SLIDERS = [
@@ -243,7 +245,7 @@
     { grp:'たて（そのほか）', items:[
       { k:'vChi', label:'地丘の上端', hint:'手首の上にある、土台の丘の高さ。' }
     ]},
-    { grp:'指の丘のよこの境目', measured:true, items:[
+    { grp:'指の丘のよこの境目', ref:true, items:[
       { k:'uF1', label:'木星丘｜土星丘' },
       { k:'uF2', label:'土星丘｜太陽丘' },
       { k:'uF3', label:'太陽丘｜水星丘' }
@@ -299,7 +301,6 @@
     img:null, imgW:1000, imgH:1300,
     pts:[],              // 画像座標で持つ（キャンバスの大きさが変わっても狂わない）
     params:Object.assign({}, DEF),
-    manualFinger:false,  // 指の丘の境目を手で決めるか
     warp:null,
     drag:-1, showLabel:true
   };
@@ -401,25 +402,21 @@
     };
   }
 
-  // 指の丘のよこ境目。②③の測定から出す（手動のときは S.params を使う）
-  function fingerCuts(){
-    if (S.manualFinger || !S.warp){
-      return { uF1:S.params.uF1, uF2:S.params.uF2, uF3:S.params.uF3, measured:false };
-    }
+  // 指の丘のよこ境目は全員共通の定数を使う（本人決定 2026-12-02）。
+  // ②③から測った値は採用しないが、この手がどれだけ外れているかの目安として出す。
+  function measuredCuts(){
+    if (!S.warp) return null;
     var u2 = S.warp.uMid.u2, u3 = S.warp.uMid.u3, d = u3 - u2;
-    if (!(d > 0.02)){   // 置き方がおかしいときは等間隔に逃がす
-      return { uF1:0.25, uF2:0.50, uF3:0.75, measured:false };
-    }
+    if (!(d > 0.02)) return null;
     var f1 = clamp(u2 - d/2, 0.02, 0.94);
     var f2 = clamp((u2+u3)/2, f1 + 0.02, 0.96);
     var f3 = clamp(u3 + d/2, f2 + 0.02, 0.98);
-    return { uF1:f1, uF2:f2, uF3:f3, measured:true };
+    return { uF1:f1, uF2:f2, uF3:f3 };
   }
 
   // 丘を描くときに使う、実効パラメータ
   function effParams(){
-    var p = Object.assign({}, S.params), c = fingerCuts();
-    p.uF1 = c.uF1; p.uF2 = c.uF2; p.uF3 = c.uF3;
+    var p = Object.assign({}, S.params);
     // 上下が入れ替わると丘の形が壊れるので、並び順だけは守らせる
     p.vMarsThumb = Math.max(p.vMarsThumb, p.vFingerThumb + 0.01);
     p.vMarsPinky = Math.max(p.vMarsPinky, p.vFingerPinky + 0.01);
@@ -669,35 +666,7 @@
       var sec = document.createElement('div'); sec.className = 'grp';
       var h = document.createElement('h3'); h.textContent = g.grp; sec.appendChild(h);
 
-      if (g.measured){
-        // ②③の位置から測るので、既定ではスライダーを出さない
-        var mb = document.createElement('div'); mb.className = 'meas'; mb.id = 'measBox';
-        g.items.forEach(function(it){
-          var b = document.createElement('b');
-          b.id = 'meas_'+it.k; b.setAttribute('data-label', it.label);
-          mb.appendChild(b);
-        });
-        sec.appendChild(mb);
-        var note = document.createElement('p');
-        note.className = 'hint'; note.id = 'measNote'; note.style.margin = '0 0 8px';
-        sec.appendChild(note);
-        var tg = document.createElement('label'); tg.className = 'toggle';
-        var ck = document.createElement('input'); ck.type = 'checkbox'; ck.id = 'chkManual';
-        ck.checked = S.manualFinger;
-        tg.appendChild(ck);
-        tg.appendChild(document.createTextNode(' 手で決める'));
-        sec.appendChild(tg);
-        ck.addEventListener('change', function(){
-          if (ck.checked && !S.manualFinger){
-            var c = fingerCuts();   // まだ測定モードなので測定値が返る
-            S.params.uF1 = c.uF1; S.params.uF2 = c.uF2; S.params.uF3 = c.uF3;
-          }
-          S.manualFinger = ck.checked;
-          buildSliders(); draw(); writeOut(); save();
-        });
-      }
-
-      if (!g.measured || S.manualFinger){
+      {
         g.items.forEach(function(it){
           var d = document.createElement('div'); d.className = 'sl' + (it.key ? ' key' : '');
           var lab = document.createElement('label'); lab.textContent = it.label; lab.htmlFor = 'sl_'+it.k;
@@ -716,28 +685,27 @@
           val.textContent = fmt(S.params[it.k]);
         });
       }
+      if (g.ref){
+        // 全員共通の定数なので、この手を測るとどうなるかだけ添える
+        var rnote = document.createElement('p');
+        rnote.className = 'hint'; rnote.id = 'measNote'; rnote.style.margin = '6px 0 0';
+        sec.appendChild(rnote);
+      }
       box.appendChild(sec);
     });
     syncMeasured();
   }
   function fmt(v){ return (v*100).toFixed(1) + '%'; }
 
-  // 測定値の表示を更新
+  // 「この手を測るとどうなるか」を参考までに出す（使う値は上の定数）
   function syncMeasured(){
-    var bx = $('measBox'); if (!bx) return;
-    var c = fingerCuts();
-    [['uF1',c.uF1],['uF2',c.uF2],['uF3',c.uF3]].forEach(function(e){
-      var b = $('meas_'+e[0]);
-      if (b) b.textContent = b.getAttribute('data-label') + ' ' + fmt(e[1]);
-    });
-    var n = $('measNote');
-    if (n){
-      n.textContent = S.manualFinger
-        ? 'いまは手で決めています。②③の測定に戻すには、下のチェックを外してください。'
-        : (c.measured
-            ? '②中指と③薬指の付け根から計算しています。指の間隔は手ごとに違うので、ここは校正ではなく測定です。'
-            : '②③の位置から計算できないので、等間隔で置いています。②③を置き直すか、手で決めてください。');
-    }
+    var n = $('measNote'); if (!n) return;
+    var m = measuredCuts();
+    n.textContent = m
+      ? '上の3つは全員共通の定数です。参考：この手を②中指・③薬指の付け根から測ると '
+        + fmt(m.uF1) + ' / ' + fmt(m.uF2) + ' / ' + fmt(m.uF3)
+        + '。大きく離れる手が多いようなら、定数のほうを見直してください。'
+      : '上の3つは全員共通の定数です。';
   }
 
   function buildLegend(){
@@ -751,7 +719,7 @@
   }
 
   function writeOut(){
-    var p = effParams(), c = fingerCuts();
+    var p = effParams(), m = measuredCuts();
     var o = {
       "_": "丘マップの比率。u=0 親指側の縁 → 1 小指側の縁 / v=0 指の付け根 → 1 手首",
       "校正日": (function(){   // toISOString だと UTC になり、日本時間の早朝は前日になる
@@ -773,12 +741,13 @@
         uChiL:p.uChiL,   uChiR:p.uChiR
       },
       "指の丘のよこ境目": {
-        "出しかた": S.manualFinger ? "手で決めた値" : "②③から測って計算（手ごとに変わる）",
-        uF1:+c.uF1.toFixed(4), uF2:+c.uF2.toFixed(4), uF3:+c.uF3.toFixed(4)
+        "出しかた": "全員共通の定数（②③からは測らない。本人決定 2026-12-02）",
+        uF1:+p.uF1.toFixed(4), uF2:+p.uF2.toFixed(4), uF3:+p.uF3.toFixed(4)
       }
     };
-    if (!S.manualFinger && S.warp){
-      o["この手の測定値（参考・定数ではない）"] = {
+    if (m && S.warp){
+      o["この手の参考値（使わない）"] = {
+        "②③から測ったよこ境目": [+m.uF1.toFixed(4), +m.uF2.toFixed(4), +m.uF3.toFixed(4)],
         "中指の付け根 u": +S.warp.uMid.u2.toFixed(4),
         "薬指の付け根 u": +S.warp.uMid.u3.toFixed(4)
       };
@@ -795,7 +764,6 @@
   });
   $('btnReset').addEventListener('click', function(){
     S.params = Object.assign({}, DEF);
-    S.manualFinger = false;
     buildSliders(); draw(); writeOut(); save();
   });
 
@@ -827,7 +795,7 @@
   function save(){
     try{
       // 保存するのは比率だけ。写真の上の座標は残さない
-      localStorage.setItem(LS_KEY, JSON.stringify({ params:S.params, manualFinger:S.manualFinger }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ params:S.params }));
     }catch(e){}
   }
   function load(){
@@ -839,7 +807,7 @@
         if (!old) return;
         var v2 = JSON.parse(old);
         if (!v2 || !v2.params) return;
-        o = { params:{}, manualFinger:v2.manualFinger };
+        o = { params:{} };
         Object.keys(v2.params).forEach(function(k){ o.params[k] = v2.params[k]; });
         if (typeof v2.params.vFinger === 'number'){
           o.params.vFingerThumb = o.params.vFingerPinky = v2.params.vFinger;
@@ -853,7 +821,6 @@
           if (typeof o.params[k] === 'number') S.params[k] = o.params[k];
         });
       }
-      if (typeof o.manualFinger === 'boolean') S.manualFinger = o.manualFinger;
     }catch(e){}
   }
 
