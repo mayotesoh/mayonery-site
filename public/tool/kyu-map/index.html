@@ -754,7 +754,10 @@
     var p = effParams(), c = fingerCuts();
     var o = {
       "_": "丘マップの比率。u=0 親指側の縁 → 1 小指側の縁 / v=0 指の付け根 → 1 手首",
-      "校正日": new Date().toISOString().slice(0,10),
+      "校正日": (function(){   // toISOString だと UTC になり、日本時間の早朝は前日になる
+        var d = new Date(), z = function(n){ return (n<10?"0":"") + n; };
+        return d.getFullYear() + "-" + z(d.getMonth()+1) + "-" + z(d.getDate());
+      })(),
       "置く9点": "①人差し指付け根の親指側角 ②中指付け根の真ん中 ③薬指付け根の真ん中 ④小指付け根の外側角 ⑤小指側のふちの張り出し ⑥小指側手首 ⑦親指側手首 ⑧親指第二関節の下の角 ⑨水かき",
       "たての境目": "vFinger と vMars は親指側(u=0)と小指側(u=1)で別の値。間は u について直線でつなぐ",
       "起点の基準": {
