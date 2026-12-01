@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import LearnCta from '../../components/LearnCta.astro';
 import { safeFetchJson } from '../../lib/safeFetch';
 
-// 🌟 全クイズのURLパスを自動生成する処理
+// クイズのURLパスをNotionから作る
 export async function getStaticPaths() {
     try {
         const apiKey = import.meta.env.NOTION_API_KEY;

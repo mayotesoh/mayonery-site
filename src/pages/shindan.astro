@@ -440,7 +440,7 @@ import Layout from '../layouts/Layout.astro';
     #ssw-result-body .donut-inner { width: 106px; height: 106px; }
   }
 
-  /* ★ スマホ時の診断結果ポップアップ調整（ヘッダー被り防止） */
+  /* スマホ：結果ポップアップがヘッダーに被らないように */
   @media (max-width: 860px) {
     #ssw-result-panel {
       padding: 85px 1rem 1.5rem !important;
@@ -452,7 +452,7 @@ import Layout from '../layouts/Layout.astro';
     }
   }
 
-  /* ★ スマホ画面固定用のグローバルスタイル */
+  /* スマホ：画面を固定する */
   @media (max-width: 860px) {
     body { 
       overflow: hidden !important; 
@@ -595,7 +595,7 @@ import Layout from '../layouts/Layout.astro';
     box-shadow: 0 4px 15px rgba(78, 123, 103, 0.05); /* ほんのり緑の影 */
   }
 
-  /* ★ スマホ版の完全アプリ化レイアウト */
+  /* スマホ：全画面レイアウト */
   @media (max-width: 860px) {
     /* タイトル非表示 */
     .ssw-hero { display: none; }

@@ -63,7 +63,7 @@ const categories = CAT_ORDER.filter((c) => catCounts[c]);
           <p class="cat-intro">挑戦するカテゴリーを選んでください（各10問・ランダム出題）</p>
           <div class="cat-grid">
             <button class="cat-btn cat-all" data-cat="all">
-              🎲 すべてから出題 <span class="cat-count">{questions.length}問</span>
+              すべてから出題 <span class="cat-count">{questions.length}問</span>
             </button>
             {categories.map((c) => (
               <button class="cat-btn" data-cat={c}>
@@ -73,7 +73,7 @@ const categories = CAT_ORDER.filter((c) => catCounts[c]);
           </div>
         </div>
 
-        {/* 🌟 一旦すべての問題を「非表示（display:none）」の状態で裏側に作っておく */}
+        {/* 全問を display:none で先に書き出しておき、JSで1問ずつ出す */}
         {questions.map((q: any, index: number) => {
           const text = q.properties['問題文']?.title[0]?.plain_text || '問題がありません';
           const op1 = q.properties['選択肢1']?.rich_text[0]?.plain_text || '';
@@ -236,7 +236,7 @@ const categories = CAT_ORDER.filter((c) => catCounts[c]);
           if (scoreNumber) scoreNumber.textContent = String(currentScore);
           if (scoreMessage) {
             var pct = totalQuestions ? currentScore / totalQuestions : 0;
-            scoreMessage.textContent = pct === 1 ? '完璧です！素晴らしい手相リテラシーです！' : pct >= 0.5 ? '良いペースです！さらに理解を深めましょう！' : '伸びしろがあります！用語集や講座を活用してみてくださいね。';
+            scoreMessage.textContent = pct === 1 ? '全問正解です。' : pct >= 0.5 ? '半分以上は取れています。間違えた問題の解説を読むと、見方がつながります。' : '解説を読んでからもう一度やると、同じところで迷わなくなります。';
           }
         }
       });

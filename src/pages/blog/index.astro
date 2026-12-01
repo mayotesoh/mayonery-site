@@ -74,9 +74,9 @@ const allTags = [...new Set(posts.flatMap((post: any) => post.properties['カテ
                 const categories = post.properties['カテゴリー']?.multi_select?.map((t: any) => t.name) || [];
                 const slug = post.properties['URLスラッグ']?.rich_text[0]?.plain_text || post.id;
 
-                // 🌟 空欄なら自動でマヨネリアイコンになる強力なコード
+                // アイキャッチが空ならデフォルト画像を使う
                 const eyecatchProp = post.properties['アイキャッチ'];
-                let eyecatchUrl = '/eyecatch-default.webp'; // 👈 デフォルト画像
+                let eyecatchUrl = '/eyecatch-default.webp'; // デフォルト画像
                 
                 if (eyecatchProp) {
                     if (eyecatchProp.type === 'rich_text' && eyecatchProp.rich_text.length > 0) {

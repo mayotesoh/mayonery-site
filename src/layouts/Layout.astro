@@ -137,11 +137,11 @@ const snsLinks = [
                             手相を学ぶ <span class="dropdown-arrow">▾</span>
                         </button>
                         <div class="dropdown-menu" role="menu">
-                            <a href="/manabu" class="dropdown-item">🧭 学び方の選び方</a>
-                            <a href="/lp/tesou-video/" class="dropdown-item" data-astro-reload>📚 全7章セット（動画）</a>
-                            <a href="/lp/honkouza/" class="dropdown-item" data-astro-reload>✍️ 手相学大全（マンツーマン）</a>
-                            <a href="/lp/session/" class="dropdown-item" data-astro-reload>🔍 鑑定攻略セッション</a>
-                            <a href="/kouza" class="dropdown-item">📋 講座一覧</a>
+                            <a href="/manabu" class="dropdown-item">学び方の選び方</a>
+                            <a href="/lp/tesou-video/" class="dropdown-item" data-astro-reload>全7章セット（動画）</a>
+                            <a href="/lp/honkouza/" class="dropdown-item" data-astro-reload>手相学大全（マンツーマン）</a>
+                            <a href="/lp/session/" class="dropdown-item" data-astro-reload>鑑定攻略セッション</a>
+                            <a href="/kouza" class="dropdown-item">講座一覧</a>
                         </div>
                     </div>
 
@@ -150,12 +150,12 @@ const snsLinks = [
                             無料で学ぶ <span class="dropdown-arrow">▾</span>
                         </button>
                         <div class="dropdown-menu" role="menu">
-                            <a href="/shindan" class="dropdown-item">🔮 手相診断（無料）</a>
-                            <a href="/tesou-board/" class="dropdown-item" data-astro-reload>🖐️ 手相ボード</a>
-                            <a href="/tarot" class="dropdown-item">🃏 思考整理タロット</a>
-                            <a href="/glossary" class="dropdown-item">📖 手相用語集</a>
-                            <a href="/quiz" class="dropdown-item">✏️ 手相クイズ</a>
-                            <a href="/gakkai" class="dropdown-item">💬 手相学会</a>
+                            <a href="/shindan" class="dropdown-item">手相診断（無料）</a>
+                            <a href="/tesou-board/" class="dropdown-item" data-astro-reload>手相ボード</a>
+                            <a href="/tarot" class="dropdown-item">思考整理タロット</a>
+                            <a href="/glossary" class="dropdown-item">手相用語集</a>
+                            <a href="/quiz" class="dropdown-item">手相クイズ</a>
+                            <a href="/gakkai" class="dropdown-item">手相学会</a>
                         </div>
                     </div>
 
@@ -166,9 +166,9 @@ const snsLinks = [
                             占い師の方へ <span class="dropdown-arrow">▾</span>
                         </button>
                         <div class="dropdown-menu" role="menu">
-                            <a href="/lp/session/" class="dropdown-item" data-astro-reload>🔍 鑑定攻略セッション</a>
-                            <a href="/website" class="dropdown-item">🚀 ホームページ制作</a>
-                            <a href="/service" class="dropdown-item">📋 提供サービス一覧</a>
+                            <a href="/lp/session/" class="dropdown-item" data-astro-reload>鑑定攻略セッション</a>
+                            <a href="/website" class="dropdown-item">ホームページ制作</a>
+                            <a href="/service" class="dropdown-item">提供サービス一覧</a>
                         </div>
                     </div>
 
@@ -380,7 +380,7 @@ const snsLinks = [
     /* ページ遷移をPCでも体感しやすい速度に調整 */
     /* ページ切り替えのスライドアニメーションは、動きが重く感じるため廃止（2026-09-18） */
 
-    /* 🌟 スマホ用（横幅768px以下）の設定 */
+    /* スマホ（768px以下） */
     @media (max-width: 768px) {
         .main-nav { padding: 10px 0; }
 
@@ -404,18 +404,18 @@ const snsLinks = [
 
         .nav-links { flex-direction: column; align-items: stretch; padding: 20px 5% 40px; gap: 10px; }
 
-        /* 🌟 強制的に100%幅にする設定 */
+        /* ボタン・リンクを横幅いっぱいに */
         .nav-dropdown { width: 100%; display: block; }
 
         .nav-item {
             text-align: center; font-size: 1rem; padding: 12px; box-shadow: 0 3px 0 #d1e0d7; margin-bottom: 5px;
-            width: 100% !important; /* 🌟 リンクもボタンも絶対に100%幅にする */
+            width: 100% !important; /* 幅を揃える */
             box-sizing: border-box; display: block;
         }
         
         button.nav-item { background-color: #ffffff; color: var(--color-text); } /* ボタン固有のリセット */
         
-        /* 🌟 スマホ用のドロップダウン展開設定 */
+        /* スマホのドロップダウンは開閉式 */
         .dropdown-menu {
             position: static; visibility: visible; opacity: 1; transform: none;
             box-shadow: inset 0 2px 8px rgba(0,0,0,0.05); /* 内側に自然な影 */
@@ -426,7 +426,7 @@ const snsLinks = [
         
         .dropdown-item {
             padding: 12px;
-            text-align: center; /* 🌟 左寄せを解除して中央寄せで統一 */
+            text-align: center; /* 中央寄せに統一 */
             font-size: 0.95rem; border-bottom: 1px dashed #d1e0d7; display: block; color: var(--color-text);
         }
         .dropdown-item:last-child { border-bottom: none; }

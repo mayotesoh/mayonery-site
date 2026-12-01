@@ -8,7 +8,7 @@ interface Props {
   post: any;
 }
 
-// 🌟 全ブログのURLパスを自動生成する処理（Notion API通信を安全化）
+// ブログのURLパスをNotionから作る
 export async function getStaticPaths() {
   try {
     const apiKey = import.meta.env.NOTION_API_KEY;
@@ -66,9 +66,9 @@ const dateStr = post.properties['日付']?.date?.start || '';
 const date = dateStr ? new Date(dateStr).toLocaleDateString('ja-JP') : '未設定';
 const categories = post.properties['カテゴリー']?.multi_select?.map((t: any) => t.name) || [];
 
-// 🌟 空欄なら自動でマヨネリアイコンになる強力なコード
+// アイキャッチが空ならデフォルト画像を使う
 const eyecatchProp = post.properties['アイキャッチ'];
-let eyecatchUrl = '/eyecatch-default.webp'; // 👈 デフォルト画像
+let eyecatchUrl = '/eyecatch-default.webp'; // デフォルト画像
 // Notion の files は1時間で切れる署名つきURLなので、OGP には使えない（rich_text で直接入れたURLだけ使う）
 let eyecatchIsStable = false;
 
@@ -108,7 +108,7 @@ const metaDescription = firstText
                 
                 <div class="post-title-overlay">
                     <div class="post-meta-top">
-                        <span class="post-date">📅 公開日：{date}</span>
+                        <span class="post-date">公開日：{date}</span>
                         <div class="post-tags">
                             {categories.map((cat: string) => <span class="tag">#{cat}</span>)}
                         </div>
@@ -203,7 +203,7 @@ const metaDescription = firstText
     .btn-back { display: inline-block; padding: 12px 30px; background: white; color: var(--color-primary); text-decoration: none; border-radius: 30px; font-weight: bold; border: 1px solid var(--color-primary); transition: all 0.3s; }
     .btn-back:hover { background: var(--color-primary); color: white; }
 
-    /* 🌟 スマホ用レスポンシブ設定 */
+    /* スマホ */
     @media (max-width: 768px) {
         .single-post-container { padding: 30px 15px; }
         

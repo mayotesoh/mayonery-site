@@ -31,7 +31,7 @@ const data = (!apiKey || !kouzaDbId)
     );
 const allPosts = data.results || [];
 
-// 🌟 【完全版フィルター】「公開」かつ「プロ向けではない」ものだけを絞り込む
+// 「公開」かつ「プロ向けではない」講座だけに絞る
 const kouzaList = allPosts.filter((post: any) => {
   const status = post.properties['ステータス']?.status?.name || post.properties['ステータス']?.select?.name || '';
   const levels = post.properties['レベル']?.multi_select?.map((t: any) => t.name) || [];
