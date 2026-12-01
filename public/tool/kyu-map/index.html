@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>丘マップ校正｜手相のマヨネリ（内部用）</title>
+<style>
+  :root{
+    --green:#4e7b67; --green-d:#3c6151; --line:#d1e0d7; --bg:#f4f7f5;
+    --text:#2f3a35; --muted:#7a9487; --white:#fff; --warn:#b45309;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.7; font-size:15px;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:16px 16px 64px}
+  h1{font-size:1.25rem;color:var(--green);margin:.2em 0 .1em}
+  .sub{color:var(--muted);font-size:.85rem;margin:0 0 16px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:1rem;margin:0 0 10px;color:var(--green-d)}
+  .note{font-size:.84rem;color:var(--muted);margin:6px 0 0}
+  .warnbox{background:#fff8ed;border:1px solid #f0d9ae;border-radius:10px;padding:10px 12px;font-size:.86rem;color:#7a5620}
+
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--white);color:var(--text);
+    font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.ghost{background:transparent}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* 手順 */
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
+  .steps li{
+    font-size:.8rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+    background:var(--white);color:var(--muted);
+  }
+  .steps li.now{background:var(--green);border-color:var(--green);color:#fff}
+  .steps li.done{background:#e8f0ec;border-color:#cfe0d6;color:var(--green-d)}
+  #prompt{font-weight:700;color:var(--green-d);margin:4px 0 10px;min-height:1.7em}
+
+  /* キャンバス */
+  .stage{position:relative;background:#e9eeeb;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .empty{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:.9rem;text-align:center;padding:24px;pointer-events:none;
+  }
+
+  /* スライダー */
+  .sliders{display:grid;gap:12px}
+  .sl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  .sl label{font-size:.88rem;font-weight:700}
+  .sl .val{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);min-width:3.4em;text-align:right}
+  .sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--green);margin:0}
+  .sl .hint{grid-column:1/-1;font-size:.78rem;color:var(--muted);margin:-2px 0 0}
+  .sl.key{background:#eef5f1;border:1px solid #cfe0d6;border-radius:10px;padding:10px}
+  .sl.key label{color:var(--green-d)}
+  .grp{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+  .grp:first-child{border-top:0;padding-top:0;margin-top:0}
+  .grp > h3{font-size:.84rem;color:var(--muted);margin:0 0 8px;font-weight:700}
+
+  /* 凡例 */
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted)}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  textarea{
+    width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfdfc;color:var(--text);
+  }
+  .ok{color:var(--green);font-weight:700;font-size:.85rem}
+  input[type=file]{font:inherit;font-size:.85rem;max-width:100%}
+  .toggle{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>丘マップ校正</h1>
+  <p class="sub">手相のマヨネリ 内部用ツール。写真はこのブラウザの中だけで扱い、どこにも送りません。</p>
+
+  <div class="card">
+    <h2>1. 手の写真を読み込む</h2>
+    <div class="row">
+      <input type="file" id="file" accept="image/*">
+      <button class="btn ghost" id="btnNoPhoto">写真なしで試す</button>
+    </div>
+    <p class="note">手のひら全体が写っていれば、斜めでも大丈夫です。左手・右手どちらでも、下の順番どおりに置けば自動で合います。</p>
+  </div>
+
+  <div class="card">
+    <h2>2. 4点を置く</h2>
+    <ul class="steps" id="steps">
+      <li data-i="0">① 人差し指の付け根</li>
+      <li data-i="1">② 小指の付け根</li>
+      <li data-i="2">③ 小指側の手首</li>
+      <li data-i="3">④ 親指側の手首</li>
+    </ul>
+    <p id="prompt"></p>
+    <div class="stage">
+      <canvas id="cv"></canvas>
+      <div class="empty" id="empty">写真を読み込むか、「写真なしで試す」を押してください</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="btnUndo">1点もどす</button>
+      <button class="btn" id="btnClear">4点を消す</button>
+      <label class="toggle" style="margin-left:auto">
+        <input type="checkbox" id="chkLabel" checked> 丘の名前を出す
+      </label>
+    </div>
+    <p class="note">置いたあとは、点をドラッグして直せます。</p>
+  </div>
+
+  <div class="card" id="calibCard" hidden>
+    <h2>3. 丘の境目を合わせる</h2>
+    <div class="warnbox" style="margin-bottom:12px">
+      <b>いちばん大事なのは「指の丘の下端」です。</b><br>
+      三大線の起点をどこから測るかが、この1本で決まります。<br>
+      ・頭脳線・生命線 ＝ 木星丘と第一火星丘の境（親指側の縁）<br>
+      ・感情線 ＝ 水星丘と第二火星丘の境（小指側の縁）<br>
+      どちらもこの線の高さです。画面では<b>太い印</b>で出しています。
+    </div>
+
+    <div class="sliders" id="sliders"></div>
+
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="card" id="outCard" hidden>
+    <h2>4. 決まった数値</h2>
+    <p class="note" style="margin:0 0 8px">「これで合っている」と思えたらコピーしてください。この数値を診断ツールに埋め込みます。</p>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn primary" id="btnCopy">コピーする</button>
+      <button class="btn" id="btnReset">初期値にもどす</button>
+      <span class="ok" id="copied" hidden>コピーしました</span>
+    </div>
+    <textarea id="out" readonly></textarea>
+    <p class="note">このブラウザには自動で保存されるので、閉じても次回そのまま続けられます。</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'mayonery.kyumap.v1';
+
+  // ---- 丘の定義 -------------------------------------------------------
+  // u: 0=親指側の縁 → 1=小指側の縁 ／ v: 0=指の付け根 → 1=手首
+  // 値は「手のひらに対する割合」なので、写真の角度・大きさに左右されない
+  var DEF = {
+    vFinger: 0.22,  // 指の丘（木星・土星・太陽・水星）の下端  ★最重要
+    vMars:   0.46,  // 第一/第二火星丘の下端
+    vChi:    0.74,  // 地丘の上端
+    uF1:     0.25,  // 木星丘｜土星丘
+    uF2:     0.50,  // 土星丘｜太陽丘
+    uF3:     0.75,  // 太陽丘｜水星丘
+    uMars1:  0.22,  // 第一火星丘の内側
+    uMars2:  0.78,  // 第二火星丘の内側
+    uVenus:  0.30,  // 金星丘の内側
+    uMoon:   0.70,  // 月丘の内側
+    uChiL:   0.30,  // 地丘の左端
+    uChiR:   0.70   // 地丘の右端
+  };
+
+  var SLIDERS = [
+    { grp:'たて（指の付け根 → 手首）', items:[
+      { k:'vFinger', label:'指の丘の下端', key:true,
+        hint:'木星・土星・太陽・水星丘がどこまで下りるか。三大線の起点を測る基準になります。' },
+      { k:'vMars',   label:'第一・第二火星丘の下端',
+        hint:'ここから下が金星丘・月丘になります。' },
+      { k:'vChi',    label:'地丘の上端',
+        hint:'手首の上にある、土台の丘の高さ。' }
+    ]},
+    { grp:'指の丘のよこの境目', items:[
+      { k:'uF1', label:'木星丘｜土星丘', hint:'人差し指と中指の境あたり。' },
+      { k:'uF2', label:'土星丘｜太陽丘', hint:'中指と薬指の境あたり。' },
+      { k:'uF3', label:'太陽丘｜水星丘', hint:'薬指と小指の境あたり。' }
+    ]},
+    { grp:'よこ幅', items:[
+      { k:'uMars1', label:'第一火星丘の内側', hint:'親指側。広げるほど第一火星丘が大きくなります。' },
+      { k:'uMars2', label:'第二火星丘の内側', hint:'小指側。小さくするほど第二火星丘が大きくなります。' },
+      { k:'uVenus', label:'金星丘の内側',     hint:'親指の付け根のふくらみ。' },
+      { k:'uMoon',  label:'月丘の内側',       hint:'小指側の下のふくらみ。' },
+      { k:'uChiL',  label:'地丘の左端',       hint:'' },
+      { k:'uChiR',  label:'地丘の右端',       hint:'' }
+    ]}
+  ];
+
+  // 枠が狭いときに使う略称
+  var SHORT = {
+    '木星丘':'木星','土星丘':'土星','太陽丘':'太陽','水星丘':'水星',
+    '第一火星丘':'火1','第二火星丘':'火2',
+    '金星丘':'金星','月丘':'月','地丘':'地','火星平原':'平原'
+  };
+
+  var COL = {
+    '木星丘':'#d9467d', '土星丘':'#7c4dff', '太陽丘':'#f59e0b', '水星丘':'#0ea5e9',
+    '第一火星丘':'#ef4444', '第二火星丘':'#f97316',
+    '金星丘':'#16a34a', '月丘':'#2b6cb0', '地丘':'#92400e', '火星平原':'#64748b'
+  };
+
+  // 現在のパラメータから、丘ごとの長方形（u,v空間）を組み立てる
+  function regions(p){
+    var r = [];
+    r.push({ n:'火星平原', u0:p.uMars1, u1:p.uMars2, v0:p.vFinger, v1:p.vMars, quiet:true });
+    r.push({ n:'火星平原', u0:p.uVenus, u1:p.uMoon, v0:p.vMars, v1:p.vChi });
+    r.push({ n:'木星丘',     u0:0,       u1:p.uF1,    v0:0,         v1:p.vFinger });
+    r.push({ n:'土星丘',     u0:p.uF1,   u1:p.uF2,    v0:0,         v1:p.vFinger });
+    r.push({ n:'太陽丘',     u0:p.uF2,   u1:p.uF3,    v0:0,         v1:p.vFinger });
+    r.push({ n:'水星丘',     u0:p.uF3,   u1:1,        v0:0,         v1:p.vFinger });
+    r.push({ n:'第一火星丘', u0:0,       u1:p.uMars1, v0:p.vFinger, v1:p.vMars });
+    r.push({ n:'第二火星丘', u0:p.uMars2,u1:1,        v0:p.vFinger, v1:p.vMars });
+    r.push({ n:'金星丘',     u0:0,       u1:p.uVenus, v0:p.vMars,   v1:1 });
+    r.push({ n:'月丘',       u0:p.uMoon, u1:1,        v0:p.vMars,   v1:1 });
+    r.push({ n:'地丘',       u0:p.uChiL, u1:p.uChiR,  v0:p.vChi,    v1:1 });
+    return r;
+  }
+
+  // ---- 状態 -----------------------------------------------------------
+  var S = {
+    img:null, imgW:1000, imgH:1300,
+    pts:[],            // 画像座標で持つ（キャンバスの大きさが変わっても狂わない）
+    params:Object.assign({}, DEF),
+    drag:-1, showLabel:true
+  };
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ---- 射影変換（単位正方形 → 置いた4点） ------------------------------
+  // (0,0)→P0 人差し指付け根 / (1,0)→P1 小指付け根 / (1,1)→P2 小指側手首 / (0,1)→P3 親指側手首
+  function homography(P){
+    var x0=P[0].x, y0=P[0].y, x1=P[1].x, y1=P[1].y,
+        x2=P[2].x, y2=P[2].y, x3=P[3].x, y3=P[3].y;
+    var dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+    var dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+    var a,b,c,d,e,f,g,h;
+    if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9){
+      g=0; h=0;
+      a=x1-x0; b=x2-x1; c=x0;
+      d=y1-y0; e=y2-y1; f=y0;
+    } else {
+      var den = dx1*dy2 - dx2*dy1;
+      if (Math.abs(den) < 1e-9) return null;
+      g = (dx3*dy2 - dx2*dy3) / den;
+      h = (dx1*dy3 - dx3*dy1) / den;
+      a = x1 - x0 + g*x1;  b = x3 - x0 + h*x3;  c = x0;
+      d = y1 - y0 + g*y1;  e = y3 - y0 + h*y3;  f = y0;
+    }
+    return function(u,v){
+      var w = g*u + h*v + 1;
+      if (Math.abs(w) < 1e-9) w = 1e-9;
+      return { x:(a*u + b*v + c)/w, y:(d*u + e*v + f)/w };
+    };
+  }
+
+  // ---- 画像座標 ⇔ キャンバス座標 ---------------------------------------
+  var fit = { s:1, ox:0, oy:0, cw:0, ch:0 };
+  function layout(){
+    var cssW = cv.parentNode.clientWidth;
+    var ratio = S.imgH / S.imgW;
+    var cssH = Math.round(cssW * ratio);
+    var maxH = Math.max(320, Math.round(window.innerHeight * 0.62));
+    if (cssH > maxH){ cssH = maxH; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.style.height = cssH + 'px';
+    cv.width  = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var s = Math.min(cssW / S.imgW, cssH / S.imgH);
+    fit.s = s;
+    fit.ox = (cssW - S.imgW * s) / 2;
+    fit.oy = (cssH - S.imgH * s) / 2;
+    fit.cw = cssW; fit.ch = cssH;
+  }
+  function toCv(p){ return { x:p.x*fit.s + fit.ox, y:p.y*fit.s + fit.oy }; }
+  function toImg(cx,cy){ return { x:(cx - fit.ox)/fit.s, y:(cy - fit.oy)/fit.s }; }
+
+  // ---- 描画 -----------------------------------------------------------
+  function draw(){
+    layout();
+    ctx.clearRect(0,0,fit.cw,fit.ch);
+
+    if (S.img){
+      ctx.drawImage(S.img, fit.ox, fit.oy, S.imgW*fit.s, S.imgH*fit.s);
+    } else {
+      ctx.fillStyle = '#f0f4f2';
+      ctx.fillRect(fit.ox, fit.oy, S.imgW*fit.s, S.imgH*fit.s);
+    }
+
+    if (S.pts.length === 4){
+      var H = homography(S.pts);
+      if (H){
+        var P = function(u,v){ return toCv(H(u,v)); };
+
+        // 丘を塗る
+        var rs = regions(S.params);
+        for (var i=0;i<rs.length;i++){
+          var r = rs[i];
+          if (r.u1 <= r.u0 || r.v1 <= r.v0) continue;
+          var a=P(r.u0,r.v0), b=P(r.u1,r.v0), c=P(r.u1,r.v1), d=P(r.u0,r.v1);
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y);
+          ctx.closePath();
+          ctx.fillStyle = hexA(COL[r.n], S.img ? 0.34 : 0.55);
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = hexA(COL[r.n], 0.9);
+          ctx.stroke();
+
+          if (S.showLabel && !r.quiet){
+            var cxp=(a.x+b.x+c.x+d.x)/4, cyp=(a.y+b.y+c.y+d.y)/4;
+            // 枠が狭いときは略称に落とし、それでも入らなければ出さない
+            var bw = Math.min(Math.abs(b.x-a.x), Math.abs(c.x-d.x));
+            var bh = Math.min(Math.abs(d.y-a.y), Math.abs(c.y-b.y));
+            ctx.font = 'bold 12px system-ui';
+            if (bw > ctx.measureText(r.n).width + 8 && bh > 20){
+              label(r.n, cxp, cyp, COL[r.n], 12);
+            } else {
+              var sh = SHORT[r.n];
+              ctx.font = 'bold 10px system-ui';
+              if (bw > ctx.measureText(sh).width + 6 && bh > 15){
+                label(sh, cxp, cyp, COL[r.n], 10);
+              }
+            }
+          }
+        }
+
+        // ★ 起点の基準線（指の丘の下端）を強調
+        var L = P(0, S.params.vFinger), R = P(1, S.params.vFinger);
+        ctx.beginPath();
+        ctx.moveTo(L.x,L.y); ctx.lineTo(R.x,R.y);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.setLineDash([7,5]);
+        ctx.stroke(); ctx.setLineDash([]);
+        // 幅の狭い画面でラベルが重ならないよう、上下にずらす
+        marker(L.x, L.y, '頭脳線・生命線の起点', -16);
+        marker(R.x, R.y, '感情線の起点',          16);
+      }
+    }
+
+    // 置いた4点
+    var names = ['①','②','③','④'];
+    for (var j=0;j<S.pts.length;j++){
+      var q = toCv(S.pts[j]);
+      ctx.beginPath(); ctx.arc(q.x,q.y,9,0,Math.PI*2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#4e7b67'; ctx.stroke();
+      ctx.fillStyle = '#2f3a35'; ctx.font = 'bold 12px system-ui';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(names[j], q.x, q.y+0.5);
+    }
+  }
+
+  function label(t,x,y,col,px){
+    var size = px || 12, h = size + 6;
+    ctx.font = 'bold ' + size + 'px system-ui';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    var w = ctx.measureText(t).width + 10;
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    roundRect(x-w/2, y-h/2, w, h, 5); ctx.fill();
+    ctx.fillStyle = col; ctx.fillText(t, x, y+0.5);
+  }
+  function marker(x,y,t,dy){
+    ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2);
+    ctx.fillStyle='#111'; ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle='#fff'; ctx.stroke();
+    if (!S.showLabel) return;
+    ctx.font='bold 11px system-ui'; ctx.textBaseline='middle';
+    var w = ctx.measureText(t).width + 10;
+    var ly = y + (dy || 0);
+    // 画面からはみ出す側には出さない
+    var toLeft = (x + 13 + w > fit.cw);
+    ctx.textAlign = toLeft ? 'right' : 'left';
+    var tx = toLeft ? x-13 : x+13;
+    ctx.fillStyle='rgba(255,255,255,.92)';
+    roundRect(toLeft ? tx-w+5 : tx-5, ly-9, w, 18, 5); ctx.fill();
+    ctx.fillStyle='#111'; ctx.fillText(t, tx, ly+0.5);
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+  function hexA(hex,a){
+    var n = parseInt(hex.slice(1),16);
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
+
+  // ---- 操作 -----------------------------------------------------------
+  function hit(ix,iy){
+    var tol = 16 / fit.s;
+    for (var i=0;i<S.pts.length;i++){
+      var dx=S.pts[i].x-ix, dy=S.pts[i].y-iy;
+      if (Math.sqrt(dx*dx+dy*dy) < tol) return i;
+    }
+    return -1;
+  }
+  cv.addEventListener('pointerdown', function(e){
+    var rect = cv.getBoundingClientRect();
+    var p = toImg(e.clientX-rect.left, e.clientY-rect.top);
+    var h = hit(p.x,p.y);
+    if (h >= 0){ S.drag = h; cv.setPointerCapture(e.pointerId); return; }
+    if (S.pts.length < 4){
+      S.pts.push(p); sync();
+    }
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (S.drag < 0) return;
+    var rect = cv.getBoundingClientRect();
+    S.pts[S.drag] = toImg(e.clientX-rect.left, e.clientY-rect.top);
+    draw(); save();
+  });
+  function endDrag(){ S.drag = -1; }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  // ---- 画像の読み込み --------------------------------------------------
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    loadImage(f);
+  });
+  $('btnNoPhoto').addEventListener('click', function(){
+    S.img = null; S.imgW = 1000; S.imgH = 1300;
+    $('empty').hidden = true;
+    S.pts = []; sync();
+  });
+
+  function loadImage(file){
+    var done = function(bmp,w,h){
+      S.img = bmp; S.imgW = w; S.imgH = h;
+      S.pts = []; $('empty').hidden = true; sync();
+    };
+    if (window.createImageBitmap){
+      createImageBitmap(file, { imageOrientation:'from-image' })
+        .then(function(b){ done(b, b.width, b.height); })
+        .catch(function(){ viaImg(file, done); });
+    } else {
+      viaImg(file, done);
+    }
+  }
+  function viaImg(file, done){
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function(){ done(im, im.naturalWidth, im.naturalHeight); };
+    im.onerror = function(){ alert('この画像は読み込めませんでした。'); URL.revokeObjectURL(url); };
+    im.src = url;
+  }
+
+  // ---- UI -------------------------------------------------------------
+  $('btnUndo').addEventListener('click', function(){ S.pts.pop(); sync(); });
+  $('btnClear').addEventListener('click', function(){ S.pts = []; sync(); });
+  $('chkLabel').addEventListener('change', function(e){ S.showLabel = e.target.checked; draw(); });
+
+  function buildSliders(){
+    var box = $('sliders'); box.innerHTML = '';
+    SLIDERS.forEach(function(g){
+      var sec = document.createElement('div'); sec.className = 'grp';
+      var h = document.createElement('h3'); h.textContent = g.grp; sec.appendChild(h);
+      g.items.forEach(function(it){
+        var d = document.createElement('div'); d.className = 'sl' + (it.key ? ' key' : '');
+        var lab = document.createElement('label'); lab.textContent = it.label; lab.htmlFor = 'sl_'+it.k;
+        var val = document.createElement('span'); val.className = 'val'; val.id = 'val_'+it.k;
+        var inp = document.createElement('input');
+        inp.type='range'; inp.min='0'; inp.max='1'; inp.step='0.005'; inp.id='sl_'+it.k;
+        inp.value = String(S.params[it.k]);
+        inp.addEventListener('input', function(){
+          S.params[it.k] = parseFloat(inp.value);
+          val.textContent = fmt(S.params[it.k]);
+          draw(); writeOut(); save();
+        });
+        d.appendChild(lab); d.appendChild(val); d.appendChild(inp);
+        if (it.hint){ var hh=document.createElement('p'); hh.className='hint'; hh.textContent=it.hint; d.appendChild(hh); }
+        sec.appendChild(d);
+        val.textContent = fmt(S.params[it.k]);
+      });
+      box.appendChild(sec);
+    });
+  }
+  function fmt(v){ return (v*100).toFixed(1) + '%'; }
+
+  function buildLegend(){
+    var l = $('legend'); l.innerHTML = '';
+    Object.keys(COL).forEach(function(n){
+      var s = document.createElement('span');
+      var i = document.createElement('i'); i.style.background = COL[n];
+      s.appendChild(i); s.appendChild(document.createTextNode(n));
+      l.appendChild(s);
+    });
+  }
+
+  function syncSliders(){
+    SLIDERS.forEach(function(g){ g.items.forEach(function(it){
+      var inp = $('sl_'+it.k), val = $('val_'+it.k);
+      if (inp){ inp.value = String(S.params[it.k]); val.textContent = fmt(S.params[it.k]); }
+    });});
+  }
+
+  function writeOut(){
+    var p = S.params;
+    var o = {
+      "_": "丘マップの比率。u=0 親指側の縁 → 1 小指側の縁 / v=0 指の付け根 → 1 手首",
+      "校正日": new Date().toISOString().slice(0,10),
+      "起点の基準": {
+        "頭脳線・生命線": { u:0, v:p.vFinger, "意味":"木星丘と第一火星丘の境" },
+        "感情線":        { u:1, v:p.vFinger, "意味":"水星丘と第二火星丘の境" }
+      },
+      "params": p
+    };
+    $('out').value = JSON.stringify(o, null, 2);
+  }
+
+  $('btnCopy').addEventListener('click', function(){
+    var ta = $('out');
+    var ok = function(){ $('copied').hidden = false; setTimeout(function(){ $('copied').hidden = true; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(ok, function(){ ta.select(); document.execCommand('copy'); ok(); });
+    } else { ta.select(); document.execCommand('copy'); ok(); }
+  });
+  $('btnReset').addEventListener('click', function(){
+    S.params = Object.assign({}, DEF);
+    syncSliders(); draw(); writeOut(); save();
+  });
+
+  function sync(){
+    var n = S.pts.length;
+    var lis = $('steps').children;
+    for (var i=0;i<lis.length;i++){
+      lis[i].className = (i < n) ? 'done' : (i === n ? 'now' : '');
+    }
+    var msgs = [
+      '① 人差し指の付け根をタップしてください',
+      '② 小指の付け根をタップ',
+      '③ 小指側の手首のはしをタップ',
+      '④ 親指側の手首のはしをタップ'
+    ];
+    $('prompt').textContent = (n < 4) ? msgs[n] : '4点そろいました。下のスライダーで境目を合わせてください。点はドラッグで直せます。';
+    $('btnUndo').disabled = (n === 0);
+    $('calibCard').hidden = (n < 4);
+    $('outCard').hidden  = (n < 4);
+    draw(); writeOut(); save();
+  }
+
+  // ---- 保存 -----------------------------------------------------------
+  function save(){
+    try{
+      // 保存するのは比率だけ。写真の上の座標は残さない
+      localStorage.setItem(LS_KEY, JSON.stringify({ params:S.params }));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && o.params){
+        Object.keys(DEF).forEach(function(k){
+          if (typeof o.params[k] === 'number') S.params[k] = o.params[k];
+        });
+      }
+    }catch(e){}
+  }
+
+  window.addEventListener('resize', draw);
+
+  load();
+  buildSliders();
+  buildLegend();
+  sync();
+})();
+</script>
+</body>
+</html>
