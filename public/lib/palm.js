@@ -217,6 +217,17 @@
     };
   }
 
+  // 先端の向き。2次ベジエの t=1 での進行方向を、
+  // 「線が流れていく向きに対して、どれだけ指側へ上がっているか」の角度（度）にする。
+  // 正＝上向き（指側へ）、負＝下向き（手首側へ）。用語集の 上向き／フラット／下向き に対応。
+  function tipAngle(a, m, b) {
+    var c = { u: 2 * m.u - 0.5 * a.u - 0.5 * b.u, v: 2 * m.v - 0.5 * a.v - 0.5 * b.v };
+    var du = 2 * (b.u - c.u), dv = 2 * (b.v - c.v);     // B'(1)
+    var s = (b.u - a.u) >= 0 ? 1 : -1;                   // 線の流れる向き
+    if (Math.abs(du) < 1e-12 && Math.abs(dv) < 1e-12) return 0;
+    return Math.atan2(-dv, s * du) * 180 / Math.PI;
+  }
+
   // 弦からのふくらみ。符号は「弦の左手側が正」。
   function bulgeOf(a, m, b) {
     var dx = b.u - a.u, dy = b.v - a.v;
@@ -253,7 +264,9 @@
       起点の高さ: startHeight,
       起点の丘: mountsAt(a.u, a.v, p),
       行き先の丘: mountsAt(b.u, b.v, p),
-      先端の高さ: L.vFinger(b.u) - b.v,
+      先端の高さ: L.vFinger(b.u) - b.v,   // 指の丘の下端から見て、先端がどこにあるか
+      先端の上がり: a.v - b.v,              // 起点から見て、先端がどれだけ指側へ上がったか
+      先端の向き: tipAngle(a, m, b),        // 度。正＝上向き
       ふくらみ: bulgeOf(a, m, b)
     };
     if (kind !== '生命線') {
@@ -302,6 +315,7 @@
     mountsAt: mountsAt,
     fitQuad: fitQuad,
     bulgeOf: bulgeOf,
+    tipAngle: tipAngle,
     measureLine: measureLine,
     gapBetween: gapBetween
   };
