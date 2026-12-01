@@ -1,0 +1,308 @@
+/*
+ * palm.js — 手のひらの幾何と、三大線の計測。
+ *
+ * 校正ツール（/tool/kyu-map/）と手相診断の両方がこれを読む。
+ * **式を2か所に書かないこと。** 片方だけ直すと、校正した数値と診断がずれる。
+ *
+ * ビルドを通さないクラシックスクリプト（Astro の ClientRouter の制約を踏まえなくてよい）。
+ *
+ *   u = 0 親指側の縁 → 1 小指側の縁
+ *   v = 0 指の付け根 → 1 手首
+ *
+ * 置く9点は、指の付け根から手のふちを1周する順番。
+ *   0 人差し指の付け根・親指側の角   ← 四隅 (0,0)
+ *   1 中指の付け根の真ん中           ← 上辺
+ *   2 薬指の付け根の真ん中           ← 上辺
+ *   3 小指の付け根・外側の角         ← 四隅 (1,0)
+ *   4 小指側のふちの張り出し         ← 小指側の辺
+ *   5 小指側の手首                   ← 四隅 (1,1)
+ *   6 親指側の手首                   ← 四隅 (0,1)
+ *   7 親指の第二関節の下の角         ← 親指側の辺
+ *   8 水かき                         ← 親指側の辺
+ */
+(function (root) {
+  'use strict';
+
+  // ── 校正ずみの丘マップ ──────────────────────────────────────────
+  // 2026-12-02 に先生が /tool/kyu-map/ で出した値。仮置きではない。
+  // 勝手に丸めたり、きりのいい数字に直したりしないこと。
+  var KYU = {
+    vFingerThumb: 0.14,   // 指の丘の下端・親指側 ＝ 頭脳線・生命線の起点の基準
+    vFingerPinky: 0.205,  // 指の丘の下端・小指側 ＝ 感情線の起点の基準
+    vMarsThumb:   0.31,   // 第一火星丘の下端
+    vMarsPinky:   0.395,  // 第二火星丘の下端
+    vChi:         0.605,  // 地丘の上端
+    uMars1:       0.30,   // 第一火星丘の内側
+    uMars2:       0.66,   // 第二火星丘の内側
+    uVenus:       0.435,  // 金星丘の内側
+    uMoon:        0.655,  // 月丘の内側
+    uChiL:        0.26,   // 地丘の左端
+    uChiR:        0.775,  // 地丘の右端
+    uF1:          0.245,  // 木星丘｜土星丘   ※全員共通の定数（手ごとに測らない）
+    uF2:          0.5046, // 土星丘｜太陽丘
+    uF3:          0.76    // 太陽丘｜水星丘
+  };
+
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  // ── 射影変換（単位正方形 ⇔ 四隅）──────────────────────────────
+  // (0,0)→人差し指付け根 /(1,0)→小指付け根 /(1,1)→小指側手首 /(0,1)→親指側手首
+  function homography(P) {
+    var x0 = P[0].x, y0 = P[0].y, x1 = P[1].x, y1 = P[1].y,
+        x2 = P[2].x, y2 = P[2].y, x3 = P[3].x, y3 = P[3].y;
+    var dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    var dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    var a, b, c, d, e, f, g, h;
+    if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) {
+      g = 0; h = 0;
+      a = x1 - x0; b = x2 - x1; c = x0;
+      d = y1 - y0; e = y2 - y1; f = y0;
+    } else {
+      var den = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(den) < 1e-12) return null;
+      g = (dx3 * dy2 - dx2 * dy3) / den;
+      h = (dx1 * dy3 - dx3 * dy1) / den;
+      a = x1 - x0 + g * x1;  b = x3 - x0 + h * x3;  c = x0;
+      d = y1 - y0 + g * y1;  e = y3 - y0 + h * y3;  f = y0;
+    }
+    var fwd = function (u, v) {
+      var w = g * u + h * v + 1;
+      if (Math.abs(w) < 1e-12) w = 1e-12;
+      return { x: (a * u + b * v + c) / w, y: (d * u + e * v + f) / w };
+    };
+    // 逆（写真 → 単位正方形）。余因子行列で足りる（全体の定数倍は w で割れば消える）
+    var det = a * (e - f * h) - b * (d - f * g) + c * (d * h - e * g);
+    if (Math.abs(det) < 1e-15) return null;
+    var i00 =  (e - f * h), i01 = -(b - c * h), i02 =  (b * f - c * e);
+    var i10 = -(d - f * g), i11 =  (a - c * g), i12 = -(a * f - c * d);
+    var i20 =  (d * h - e * g), i21 = -(a * h - b * g), i22 =  (a * e - b * d);
+    var inv = function (px, py) {
+      var U = i00 * px + i01 * py + i02;
+      var V = i10 * px + i11 * py + i12;
+      var W = i20 * px + i21 * py + i22;
+      if (Math.abs(W) < 1e-12) W = 1e-12;
+      return { x: U / W, y: V / W };
+    };
+    return { fwd: fwd, inv: inv };
+  }
+
+  // ── 辺のふくらみ（両端を0に固定した1次元スプライン）──────────────
+  // 区分3次エルミート。接線は3点差分なので、水かきのくぼみ＋親指のふくらみの
+  // ようなS字でも暴れない。
+  function bump(knots) {
+    var ks = [{ t: 0, y: 0 }].concat(knots).concat([{ t: 1, y: 0 }]);
+    ks.sort(function (p, q) { return p.t - q.t; });
+    var K = [], i;
+    for (i = 0; i < ks.length; i++) {
+      if (!K.length || ks[i].t - K[K.length - 1].t > 1e-6) K.push(ks[i]);
+    }
+    var n = K.length;
+    if (n < 2) return function () { return 0; };
+    var hh = [], dd = [];
+    for (i = 0; i < n - 1; i++) { hh.push(K[i + 1].t - K[i].t); dd.push((K[i + 1].y - K[i].y) / hh[i]); }
+    var m = new Array(n);
+    m[0] = dd[0]; m[n - 1] = dd[n - 2];
+    for (i = 1; i < n - 1; i++) m[i] = (dd[i - 1] * hh[i] + dd[i] * hh[i - 1]) / (hh[i - 1] + hh[i]);
+    return function (t) {
+      if (t <= K[0].t) return K[0].y;
+      if (t >= K[n - 1].t) return K[n - 1].y;
+      var j = 0;
+      while (j < n - 2 && t > K[j + 1].t) j++;
+      var s = (t - K[j].t) / hh[j], s2 = s * s, s3 = s2 * s;
+      return (2 * s3 - 3 * s2 + 1) * K[j].y + (s3 - 2 * s2 + s) * hh[j] * m[j]
+           + (-2 * s3 + 3 * s2) * K[j + 1].y + (s3 - s2) * hh[j] * m[j + 1];
+    };
+  }
+
+  // ── 9点 → (u,v) ⇔ 写真ピクセル ────────────────────────────────
+  // 四隅で射影変換して写真の角度を正し、その空間で三辺のふくらみを足す。
+  // Coons パッチを展開すると、たてとよこがきれいに分かれて
+  //   x' = u + (1-u)*fl(v) + u*fr(v)     y' = v + (1-v)*ft(u)
+  // になる。辺がまっすぐなら恒等変換＝ただの射影変換に戻る。
+  function buildWarp(p) {
+    if (!p || p.length < 9) return null;
+    var H = homography([p[0], p[3], p[5], p[6]]);
+    if (!H) return null;
+    var a1 = H.inv(p[1].x, p[1].y), a2 = H.inv(p[2].x, p[2].y); // 指の付け根のアーチ
+    var b1 = H.inv(p[8].x, p[8].y), b2 = H.inv(p[7].x, p[7].y); // 水かき → 親指
+    var c1 = H.inv(p[4].x, p[4].y);                             // 小指側の張り出し
+    var ft = bump([{ t: a1.x, y: a1.y }, { t: a2.x, y: a2.y }]);
+    var fl = bump([{ t: b1.y, y: b1.x }, { t: b2.y, y: b2.x }]);
+    var fr = bump([{ t: c1.y, y: c1.x - 1 }]);  // u=1 の辺からのずれなので -1 する
+
+    var at = function (u, v) {
+      return H.fwd(u + (1 - u) * fl(v) + u * fr(v), v + (1 - v) * ft(u));
+    };
+
+    // 写真ピクセル → (u,v)。
+    // x' と y' の式は、片方を固定すればもう片方が一発で解ける形なので、
+    // 交互に解くだけで収まる（ふくらみは小さく、分母は 1 から離れない）。
+    var inv = function (px, py) {
+      var q = H.inv(px, py);
+      var u = q.x, v = q.y, i, pu, pv;
+      for (i = 0; i < 40; i++) {
+        pu = u; pv = v;
+        var dt = ft(u);
+        v = (q.y - dt) / (1 - dt);                 // y' = ft(u) + v(1-ft(u))
+        var dl = fl(v), dr = fr(v);
+        u = (q.x - dl) / (1 - dl + dr);            // x' = fl(v) + u(1-fl(v)+fr(v))
+        if (Math.abs(u - pu) < 1e-12 && Math.abs(v - pv) < 1e-12) break;
+      }
+      return { u: u, v: v };
+    };
+
+    return { at: at, inv: inv, uMid: { u2: a1.x, u3: a2.x } };
+  }
+
+  // ── 丘 ────────────────────────────────────────────────────────
+  // 指の丘の下端と火星丘の下端は左右で高さが違うので、v0/v1 は u の関数。
+  function refLines(p) {
+    return {
+      vFinger: function (u) { return p.vFingerThumb + (p.vFingerPinky - p.vFingerThumb) * u; },
+      vMars:   function (u) { return p.vMarsThumb   + (p.vMarsPinky   - p.vMarsThumb  ) * u; }
+    };
+  }
+
+  function regions(p) {
+    var L = refLines(p), vF = L.vFinger, vM = L.vMars;
+    var v0 = function () { return 0; };
+    var v1 = function () { return 1; };
+    var vC = function () { return p.vChi; };
+    return [
+      { n: '火星平原',   u0: p.uMars1, u1: p.uMars2, v0: vF, v1: vM, quiet: true },
+      { n: '火星平原',   u0: p.uVenus, u1: p.uMoon,  v0: vM, v1: vC },
+      { n: '木星丘',     u0: 0,        u1: p.uF1,    v0: v0, v1: vF },
+      { n: '土星丘',     u0: p.uF1,    u1: p.uF2,    v0: v0, v1: vF },
+      { n: '太陽丘',     u0: p.uF2,    u1: p.uF3,    v0: v0, v1: vF },
+      { n: '水星丘',     u0: p.uF3,    u1: 1,        v0: v0, v1: vF },
+      { n: '第一火星丘', u0: 0,        u1: p.uMars1, v0: vF, v1: vM },
+      { n: '第二火星丘', u0: p.uMars2, u1: 1,        v0: vF, v1: vM },
+      { n: '金星丘',     u0: 0,        u1: p.uVenus, v0: vM, v1: v1 },
+      { n: '月丘',       u0: p.uMoon,  u1: 1,        v0: vM, v1: v1 },
+      { n: '地丘',       u0: p.uChiL,  u1: p.uChiR,  v0: vC, v1: v1 }
+    ];
+  }
+
+  // 並び順を守らせる。入れ替わると丘が蝶ネクタイ型にねじれる。
+  function normalize(p) {
+    var q = {};
+    for (var k in KYU) q[k] = (p && typeof p[k] === 'number') ? p[k] : KYU[k];
+    q.vMarsThumb = Math.max(q.vMarsThumb, q.vFingerThumb + 0.01);
+    q.vMarsPinky = Math.max(q.vMarsPinky, q.vFingerPinky + 0.01);
+    q.vChi       = Math.max(q.vChi, Math.max(q.vMarsThumb, q.vMarsPinky) + 0.01);
+    return q;
+  }
+
+  // (u,v) がどの丘にいるか。
+  // **丘は重なるので、必ず配列で返す**（本人指示 2026-12-02）。
+  // どちらとも言える場所を片方に潰さないこと。
+  function mountsAt(u, v, p) {
+    var out = [], rs = regions(p || KYU);
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (u < r.u0 || u > r.u1) continue;
+      if (v < r.v0(u) || v > r.v1(u)) continue;
+      if (out.indexOf(r.n) < 0) out.push(r.n);
+    }
+    return out;
+  }
+
+  // ── 三大線 ────────────────────────────────────────────────────
+  // 3点（始点・中間・終点）を通る2次ベジエ。中間点を t=0.5 で通らせる。
+  function fitQuad(a, m, b) {
+    var c = { u: 2 * m.u - 0.5 * a.u - 0.5 * b.u, v: 2 * m.v - 0.5 * a.v - 0.5 * b.v };
+    return function (t) {
+      var s = 1 - t, w0 = s * s, w1 = 2 * s * t, w2 = t * t;
+      return { u: w0 * a.u + w1 * c.u + w2 * b.u, v: w0 * a.v + w1 * c.v + w2 * b.v };
+    };
+  }
+
+  // 弦からのふくらみ。符号は「弦の左手側が正」。
+  function bulgeOf(a, m, b) {
+    var dx = b.u - a.u, dy = b.v - a.v;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-9) return 0;
+    return ((m.u - a.u) * dy - (m.v - a.v) * dx) / len;
+  }
+
+  /*
+   * 三大線1本を測る。
+   *   kind : '感情線' | '頭脳線' | '生命線'
+   *   uv   : [始点, 中間, 終点] を (u,v) で（画面の向きではなく、線の流れる順）
+   *
+   * ものさしは用語集「三大線」に合わせる。
+   *   長さ：どれだけ人差し指側に近づいたか（横軸の伸びだけで測る）
+   *   高さ：根元（始点）の高さ
+   *   向き：先端の高さ
+   * 生命線だけは長さが意味を持たないので出さない（用語集「生命線」）。
+   */
+  function measureLine(kind, uv, p) {
+    p = normalize(p);
+    var a = uv[0], m = uv[1], b = uv[2];
+    var L = refLines(p);
+    var curve = fitQuad(a, m, b);
+
+    // 起点の高さ。指の丘の下端が基準で、正なら指側＝高い。
+    // 感情線は小指側、頭脳線・生命線は親指側だが、基準線は1本なので式は共通。
+    var startHeight = L.vFinger(a.u) - a.v;
+
+    var out = {
+      kind: kind,
+      start: a, mid: m, end: b,
+      curve: curve,
+      起点の高さ: startHeight,
+      起点の丘: mountsAt(a.u, a.v, p),
+      行き先の丘: mountsAt(b.u, b.v, p),
+      先端の高さ: L.vFinger(b.u) - b.v,
+      ふくらみ: bulgeOf(a, m, b)
+    };
+    if (kind !== '生命線') {
+      out.長さ = Math.abs(b.u - a.u);   // u は手のひら幅に対する割合
+    }
+    if (kind === '生命線') {
+      // 張り＝第一火星丘から地丘への直線から、どれだけ金星丘側に張り出しているか
+      out.張り = Math.abs(bulgeOf(a, m, b));
+    }
+    return out;
+  }
+
+  // 2本の線の間合い。u の重なっている範囲で、たての隔たりを測る。
+  function gapBetween(m1, m2, samples) {
+    var n = samples || 11;
+    var lo = Math.max(Math.min(m1.start.u, m1.end.u), Math.min(m2.start.u, m2.end.u));
+    var hi = Math.min(Math.max(m1.start.u, m1.end.u), Math.max(m2.start.u, m2.end.u));
+    if (!(hi > lo)) return null;   // u が重なっていなければ測れない
+    var vAt = function (mm, u) {
+      // 2次ベジエを u について解かず、t を細かく刻んでいちばん近いところを拾う
+      var best = null, bd = Infinity;
+      for (var i = 0; i <= 200; i++) {
+        var q = mm.curve(i / 200), d = Math.abs(q.u - u);
+        if (d < bd) { bd = d; best = q.v; }
+      }
+      return best;
+    };
+    var sum = 0, min = Infinity, max = -Infinity;
+    for (var i = 0; i < n; i++) {
+      var u = lo + (hi - lo) * (i / (n - 1));
+      var g = Math.abs(vAt(m1, u) - vAt(m2, u));
+      sum += g; if (g < min) min = g; if (g > max) max = g;
+    }
+    return { 平均: sum / n, 最小: min, 最大: max, 範囲: [lo, hi] };
+  }
+
+  root.Palm = {
+    KYU: KYU,
+    clamp: clamp,
+    homography: homography,
+    bump: bump,
+    buildWarp: buildWarp,
+    refLines: refLines,
+    regions: regions,
+    normalize: normalize,
+    mountsAt: mountsAt,
+    fitQuad: fitQuad,
+    bulgeOf: bulgeOf,
+    measureLine: measureLine,
+    gapBetween: gapBetween
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
