@@ -155,10 +155,11 @@ const snsLinks = [
                             <a href="/tarot" class="dropdown-item">🃏 思考整理タロット</a>
                             <a href="/glossary" class="dropdown-item">📖 手相用語集</a>
                             <a href="/quiz" class="dropdown-item">✏️ 手相クイズ</a>
-                            <a href="/blog" class="dropdown-item">📝 ブログ</a>
                             <a href="/gakkai" class="dropdown-item">💬 手相学会</a>
                         </div>
                     </div>
+
+                    <a href="/blog" class="nav-item">ブログ</a>
 
                     <div class="nav-dropdown">
                         <button class="nav-item nav-dropdown-btn" aria-haspopup="true" aria-expanded="false">
@@ -196,6 +197,7 @@ const snsLinks = [
             <a href="/tesou-board/" data-astro-reload>手相ボード</a>
             <a href="/lp/session/" data-astro-reload>鑑定攻略セッション</a>
             <a href="/website">ホームページ制作</a>
+            <a href="/blog">ブログ</a>
             <a href="/about">自己紹介</a>
             <a href="/tokushoho">特定商取引法に基づく表記</a>
         </nav>
@@ -328,6 +330,15 @@ const snsLinks = [
     .nav-item-accent:hover { background-color: var(--color-accent); color: white !important; }
     .nav-item-accent::after { display: none; }
     .nav-item:active { transform: translateY(4px); box-shadow: 0 0 0 #d1e0d7, 0 2px 4px rgba(78, 123, 103, 0.05); }
+
+    /* 769〜1199px：トップ階層が8項目あるので少し詰めて1行に収める
+       （「ブログ」を独立させたぶん、ここを詰めないと「予約」が2行目に落ちる） */
+    @media (min-width: 769px) and (max-width: 1199px) {
+        .nav-links { gap: 6px; }
+        .nav-item { padding: 8px 9px; font-size: 0.85rem; }
+        .nav-logo { font-size: 1.2rem; gap: 8px; }
+        .logo-image { width: 40px; height: 40px; }
+    }
 
     /* PC用ドロップダウンの設定 */
     .nav-dropdown { position: relative; }
