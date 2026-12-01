@@ -107,14 +107,15 @@
   - 用語集：「名前（読み）の意味と見方。」＋「意味」／クイズ：問題文／講座：タイトル＋レベル＋価格＋本文はじめ
 - `/test/`（Notion通信テスト）と `/self-shindan/`（転送）は **noindex ＋ sitemap から除外**（`astro.config.mjs` の `filter`）
 - Astroのスターターの残骸（`BaseHead.astro`・`BlogPost.astro`・`Header.astro`・`Footer.astro`・`HeaderLink.astro`・`FormattedDate.astro`）は**削除した**。canonical/OGP はこれらではなく Layout にある
-- **未対応**：`src/pages/rss.xml.js` は使っていない content collection（`blog`）を見ているので、`/rss.xml` は0件のまま。
-  ブログは Notion から取っているので、RSSを生かすなら `blog/index.astro` と同じ取り方に書き換える必要がある
+- **RSS（`/rss.xml`）は Notion 対応済み**（2026-12-02）。`src/pages/rss.xml.js` がブログDBを直接 query する。
+  公開判定は `blog/index.astro` と同じ（`ステータス=公開` かつ日付が未来でない）。直近30件・要約は本文はじめ200字・カテゴリー付き。
+  全ページの `<head>` に `<link rel="alternate" type="application/rss+xml">` が入っている（Layout が出す）
 
 ## ビルド時間と不要ファイル（2026-11-29 第4便）
 
 - **ビルドは約48秒 → 約18秒。** 用語集・ブログ・講座の本文（Notionのブロック）を、
   ページを組み立てるときに1件ずつ取っていたのをやめ、**`getStaticPaths` の中でまとめて取る**ようにした
-  - 共通処理は `src/lib/notion.ts` の `fetchBlocksMap(ids, apiKey)`。同時実行は4本（Notionの429を避けるため。増やしても速くならない）
+  - 共通処理は `src/lib/notion.ts` の `fetchBlocksMap(ids, apiKey)`。同時実行は3本（Notionの429を避けるため。増やすと逆に遅くなる）
   - 取った本文は props（`blocks`）でページに渡す。**ページ側で `safeFetchJson` を呼び直さないこと**
   - クイズは本文を使っていないので対象外
 - **未参照の画像17枚（約5.9MB）を削除**（`public` が 21MB → 15MB）
