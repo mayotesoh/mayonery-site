@@ -5345,25 +5345,27 @@ document.querySelector('.systabs').innerHTML = sysOrderIds().map(function(k){ re
   tabs.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd(); setTimeout(upd, 300);
 })();
 // ---- 手相（手相流年ツール） ----
-// 公開版：mayonery.jp のオンライン版（暗号文だけを配っていて、IDとパスワード／合言葉を入れると開く）を枠の中で開く。
 // 自分用の版：ビルドで流年ツールをそのまま埋め込む（window.RYUNEN_LOCAL_HTML）ので、キーなしで開く。
-var RYUNEN_URL = 'https://mayonery.jp/tool/e46b4a5bdd0f8bb42d292c972d709831/';
+// それ以外（公開版・体験版・購入者版）：公開の「手相ボード」（流年・手の形なし）を枠の中で開く。
+// **受講生用のオンライン版のURL（サイトの /tool/ 以下）はこのファイルに書かない。** このソースはサイト（PUBLIC）に出るため。
+//   2026-12-02 URLがここから漏れていたので打ち直した。受講生には講座の案内でURLを渡す
+var TESOU_BOARD_URL = 'https://mayonery.jp/tesou-board/';
 function tesouOpen(){
   var app = document.getElementById('tesouApp');
   if (!app || app.dataset.ready) return;
   app.dataset.ready = '1';
   var local = window.RYUNEN_LOCAL_HTML;
-  var h = '<div class="panel tesouIntro"><h2>手相の流年ツール <small>' + (local ? '自分用の版（キーなし）' : '受講生限定') + '</small></h2>';
+  var h = '<div class="panel tesouIntro"><h2>' + (local ? '手相の流年ツール <small>自分用の版（キーなし）</small>' : '手相ボード') + '</h2>';
   h += local ? '<p class="note">自分用の版なので、キーを入れずに開いています。この版は人に渡さないでください。</p>'
-             : '<p class="note">講座でお伝えした合言葉（または受講生ごとの ID とパスワード）を下の画面に入れると使えます。「この端末で覚える」にしておくと、次からはすぐ開きます。写真はこの端末の中だけで扱い、どこにも送りません。</p>';
-  h += '<p class="note"><a href="' + (local ? '#' : RYUNEN_URL) + '" target="_blank" rel="noopener" id="tesouFull"' + (local ? ' hidden' : '') + '>別のタブで大きく開く ↗</a></p></div>';
-  h += '<iframe class="tesouf" title="手相の流年ツール" allow="clipboard-write" loading="eager"></iframe>';
+             : '<p class="note">手のひらの写真を並べて、三大線や印を書き込めます。写真はこの端末の中だけで扱い、どこにも送りません。<br>流年の目盛りと手の形の判定は受講生専用です。受講生の方は、講座でお渡ししているURLから開いてください。</p>'
+               + '<p class="note"><a href="' + TESOU_BOARD_URL + '" target="_blank" rel="noopener" id="tesouFull">別のタブで大きく開く ↗</a></p>';
+  h += '</div><iframe class="tesouf" title="' + (local ? '手相の流年ツール' : '手相ボード') + '" allow="clipboard-write" loading="eager"></iframe>';
   app.innerHTML = h;
   var f = app.querySelector('iframe');
   if (local) {
     try { f.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(local), function(c){ return c.charCodeAt(0); })); }
     catch (e) { f.srcdoc = '<p>流年ツールを開けませんでした。</p>'; }
-  } else f.src = RYUNEN_URL;
+  } else f.src = TESOU_BOARD_URL;
 }
 // ---- タブに出す占術（設定で絞る） ----
 function sysHidden(k){ return (cfg.hideSys || []).indexOf(k) >= 0; }
