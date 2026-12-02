@@ -40,7 +40,8 @@
     uChiR:        0.775,  // 地丘の右端
     uF1:          0.245,  // 木星丘｜土星丘   ※全員共通の定数（手ごとに測らない）
     uF2:          0.5046, // 土星丘｜太陽丘
-    uF3:          0.76    // 太陽丘｜水星丘
+    uF3:          0.76,   // 太陽丘｜水星丘
+    venusBow:     0.06    // 金星丘の小指側のふちが、小指側へふくらむ量（仮。要校正）
   };
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -163,24 +164,104 @@
     };
   }
 
+  // 丘の輪郭。長方形も楕円も同じ「(u,v) の点の列」で持つので、
+  // 描くほうも「どの丘に入っているか」を調べるほうも、形を気にしなくてよい。
+
+  // 上下の辺が u の関数になっている帯（指の丘・火星丘・月丘・火星平原）
+  function bandPoly(u0, u1, fv0, fv1, n) {
+    n = n || 16;
+    var pts = [], i, u;
+    for (i = 0; i <= n; i++) { u = u0 + (u1 - u0) * (i / n); pts.push({ u: u, v: fv0(u) }); }
+    for (i = n; i >= 0; i--) { u = u0 + (u1 - u0) * (i / n); pts.push({ u: u, v: fv1(u) }); }
+    return pts;
+  }
+
+  // 地丘：四角だと違和感があるので、手首に乗った半楕円（かまぼこ形）にする。
+  // 手首の側は平らなまま（月丘と同じ扱い）で、上だけ丸い。
+  function domePoly(uL, uR, vTop, n) {
+    n = n || 28;
+    var cu = (uL + uR) / 2, ru = (uR - uL) / 2, rv = 1 - vTop;
+    var pts = [], i, th;
+    for (i = 0; i <= n; i++) {
+      th = Math.PI * (i / n);
+      pts.push({ u: cu - ru * Math.cos(th), v: 1 - rv * Math.sin(th) });
+    }
+    return pts;   // 閉じると手首の線に沿って戻る
+  }
+
+  // 金星丘：小指側のふちは、親指側にえぐれるのではなく小指側へふくらむ。
+  // 生命線が手のひら側へ弧を描く向き。
+  function venusPoly(p, vM, n) {
+    n = n || 20;
+    var pts = [], i, t, u, v, s;
+    for (i = 0; i <= n; i++) { u = p.uVenus * (i / n); pts.push({ u: u, v: vM(u) }); }
+    var vTop = vM(p.uVenus);
+    for (i = 1; i <= n; i++) {
+      s = i / n;
+      v = vTop + (1 - vTop) * s;
+      pts.push({ u: p.uVenus + p.venusBow * Math.sin(Math.PI * s), v: v });
+    }
+    pts.push({ u: 0, v: 1 });
+    return pts;
+  }
+
+  // 地丘（半楕円）の上のふちが、その u でどの高さにあるか
+  function domeTop(p) {
+    var cu = (p.uChiL + p.uChiR) / 2, ru = (p.uChiR - p.uChiL) / 2, rv = 1 - p.vChi;
+    return function (u) {
+      var k = ru > 1e-9 ? (u - cu) / ru : 2;
+      if (Math.abs(k) >= 1) return 1;
+      return 1 - rv * Math.sqrt(1 - k * k);
+    };
+  }
+
   function regions(p) {
     var L = refLines(p), vF = L.vFinger, vM = L.vMars;
+    var vD = domeTop(p);
     var v0 = function () { return 0; };
     var v1 = function () { return 1; };
-    var vC = function () { return p.vChi; };
+    var band = function (u0, u1, a, b) {
+      return function (n) { return bandPoly(u0, u1, a, b, n); };
+    };
     return [
-      { n: '火星平原',   u0: p.uMars1, u1: p.uMars2, v0: vF, v1: vM, quiet: true },
-      { n: '火星平原',   u0: p.uVenus, u1: p.uMoon,  v0: vM, v1: vC },
-      { n: '木星丘',     u0: 0,        u1: p.uF1,    v0: v0, v1: vF },
-      { n: '土星丘',     u0: p.uF1,    u1: p.uF2,    v0: v0, v1: vF },
-      { n: '太陽丘',     u0: p.uF2,    u1: p.uF3,    v0: v0, v1: vF },
-      { n: '水星丘',     u0: p.uF3,    u1: 1,        v0: v0, v1: vF },
-      { n: '第一火星丘', u0: 0,        u1: p.uMars1, v0: vF, v1: vM },
-      { n: '第二火星丘', u0: p.uMars2, u1: 1,        v0: vF, v1: vM },
-      { n: '金星丘',     u0: 0,        u1: p.uVenus, v0: vM, v1: v1 },
-      { n: '月丘',       u0: p.uMoon,  u1: 1,        v0: vM, v1: v1 },
-      { n: '地丘',       u0: p.uChiL,  u1: p.uChiR,  v0: vC, v1: v1 }
+      // 火星平原は通り道。下の端は地丘のふち（＝丘が始まるところ）で終わる。
+      // 地丘を楕円にしても、これですき間ができない
+      { n: '火星平原',   quiet: true, poly: band(p.uMars1, p.uMars2, vF, vM) },
+      { n: '火星平原',   poly: band(p.uVenus, p.uMoon, vM, vD),
+        labelAt: { u: (p.uVenus + p.uMoon) / 2,
+                   v: (vM((p.uVenus + p.uMoon) / 2) + vD((p.uVenus + p.uMoon) / 2)) / 2 } },
+      { n: '木星丘',     poly: band(0,        p.uF1,    v0, vF) },
+      { n: '土星丘',     poly: band(p.uF1,    p.uF2,    v0, vF) },
+      { n: '太陽丘',     poly: band(p.uF2,    p.uF3,    v0, vF) },
+      { n: '水星丘',     poly: band(p.uF3,    1,        v0, vF) },
+      { n: '第一火星丘', poly: band(0,        p.uMars1, vF, vM) },
+      { n: '第二火星丘', poly: band(p.uMars2, 1,        vF, vM) },
+      { n: '金星丘',     poly: function (n) { return venusPoly(p, vM, n); } },
+      { n: '月丘',       poly: band(p.uMoon,  1,        vM, v1) },
+      { n: '地丘',       poly: function (n) { return domePoly(p.uChiL, p.uChiR, p.vChi, n); } }
     ];
+  }
+
+  // 手のひらのふち（単位正方形の外周）
+  function palmOutline(n) {
+    return bandPoly(0, 1, function () { return 0; }, function () { return 1; }, n || 16);
+  }
+
+  // 閉じた輪郭の中にいるか（交差回数で数える）
+  function pointInPoly(u, v, poly) {
+    var inside = false, n = poly.length, i, j;
+    for (i = 0, j = n - 1; i < n; j = i++) {
+      var ui = poly[i].u, vi = poly[i].v, uj = poly[j].u, vj = poly[j].v;
+      if ((vi > v) !== (vj > v) && u < (uj - ui) * (v - vi) / (vj - vi) + ui) inside = !inside;
+    }
+    return inside;
+  }
+
+  // 輪郭の重心。丘の名前を置く場所に使う
+  function centroidOf(poly) {
+    var su = 0, sv = 0;
+    for (var i = 0; i < poly.length; i++) { su += poly[i].u; sv += poly[i].v; }
+    return { u: su / poly.length, v: sv / poly.length };
   }
 
   // 並び順を守らせる。入れ替わると丘が蝶ネクタイ型にねじれる。
@@ -199,10 +280,8 @@
   function mountsAt(u, v, p) {
     var out = [], rs = regions(p || KYU);
     for (var i = 0; i < rs.length; i++) {
-      var r = rs[i];
-      if (u < r.u0 || u > r.u1) continue;
-      if (v < r.v0(u) || v > r.v1(u)) continue;
-      if (out.indexOf(r.n) < 0) out.push(r.n);
+      if (!pointInPoly(u, v, rs[i].poly(48))) continue;
+      if (out.indexOf(rs[i].n) < 0) out.push(rs[i].n);
     }
     return out;
   }
@@ -311,6 +390,9 @@
     buildWarp: buildWarp,
     refLines: refLines,
     regions: regions,
+    palmOutline: palmOutline,
+    pointInPoly: pointInPoly,
+    centroidOf: centroidOf,
     normalize: normalize,
     mountsAt: mountsAt,
     fitQuad: fitQuad,
