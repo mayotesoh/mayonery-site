@@ -387,7 +387,7 @@
       }
 
       // 手のひらのふち（置いた9点を通る）
-      polyTo(Palm.palmOutline(NSEG*2).map(function(q){ return P(q.u, q.v); }));
+      polyTo(Palm.palmOutline(28).map(function(q){ return P(q.u, q.v); }));
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(78,123,103,.95)';
       ctx.stroke();

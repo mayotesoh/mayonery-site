@@ -168,11 +168,19 @@
   // 描くほうも「どの丘に入っているか」を調べるほうも、形を気にしなくてよい。
 
   // 上下の辺が u の関数になっている帯（指の丘・火星丘・月丘・火星平原）
+  //
+  // **四辺すべてを刻むこと。** たての辺は (u,v) の上ではまっすぐだが、写真の上では
+  // 曲がる（親指のふくらみ・小指側の張り出し）。端の2点だけで結ぶと、
+  // ふくらみを飛ばしてまっすぐな線になってしまう。
   function bandPoly(u0, u1, fv0, fv1, n) {
     n = n || 16;
-    var pts = [], i, u;
+    var pts = [], i, t, u, a, b;
     for (i = 0; i <= n; i++) { u = u0 + (u1 - u0) * (i / n); pts.push({ u: u, v: fv0(u) }); }
+    a = fv0(u1); b = fv1(u1);
+    for (i = 1; i < n; i++) { t = i / n; pts.push({ u: u1, v: a + (b - a) * t }); }
     for (i = n; i >= 0; i--) { u = u0 + (u1 - u0) * (i / n); pts.push({ u: u, v: fv1(u) }); }
+    a = fv1(u0); b = fv0(u0);
+    for (i = 1; i < n; i++) { t = i / n; pts.push({ u: u0, v: a + (b - a) * t }); }
     return pts;
   }
 
@@ -186,7 +194,9 @@
       th = Math.PI * (i / n);
       pts.push({ u: cu - ru * Math.cos(th), v: 1 - rv * Math.sin(th) });
     }
-    return pts;   // 閉じると手首の線に沿って戻る
+    // 手首の辺も刻む（写真の上では手首もまっすぐとはかぎらない）
+    for (i = n - 1; i >= 1; i--) pts.push({ u: uL + (uR - uL) * (i / n), v: 1 });
+    return pts;
   }
 
   // 金星丘：小指側のふちは、親指側にえぐれるのではなく小指側へふくらむ。
@@ -201,7 +211,11 @@
       v = vTop + (1 - vTop) * s;
       pts.push({ u: p.uVenus + p.venusBow * Math.sin(Math.PI * s), v: v });
     }
-    pts.push({ u: 0, v: 1 });
+    // 手首に沿って親指側へ戻る
+    for (i = n - 1; i >= 0; i--) pts.push({ u: p.uVenus * (i / n), v: 1 });
+    // 親指側の縁を上へ。**ここが親指のふくらみなので、必ず刻む**
+    var vBase = vM(0);
+    for (i = 1; i < n; i++) { s = i / n; pts.push({ u: 0, v: 1 - (1 - vBase) * s }); }
     return pts;
   }
 
