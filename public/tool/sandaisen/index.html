@@ -185,7 +185,7 @@
 
 </div>
 
-<script src="/lib/palm.js?v=2026-12-02e"></script>
+<script src="/lib/palm.js?v=2026-12-02f"></script>
 <script>
 (function(){
   'use strict';
@@ -350,6 +350,20 @@
             ctx.fillRect(c.x-w/2, c.y-8, w, 16);
             ctx.fillStyle = MOUNT_COL[r.n]; ctx.fillText(r.n, c.x, c.y+0.5);
           }
+        }
+      }
+
+      // 火星平原は丘ではなく「どの丘にも乗られていない残り」なので塗らない。
+      // 丘のすき間として見えるのが正しい。
+      if (S.showMount && S.showName){
+        var pc = Palm.plainCenter(KYU, 32);
+        if (pc){
+          var pq = P(pc.u, pc.v);
+          ctx.font='bold 10px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+          var pw = ctx.measureText('火星平原').width + 8;
+          ctx.fillStyle='rgba(255,255,255,.8)';
+          ctx.fillRect(pq.x-pw/2, pq.y-8, pw, 16);
+          ctx.fillStyle = MOUNT_COL['火星平原']; ctx.fillText('火星平原', pq.x, pq.y+0.5);
         }
       }
 

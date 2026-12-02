@@ -25,7 +25,7 @@
 
   // このファイルを直したら上げること。読み込み側の ?v= と揃える。
   // 画面の下に出るので、ずれていればキャッシュが古いと分かる。
-  var BUILD = '2026-12-02e';
+  var BUILD = '2026-12-02f';
 
   // ── 校正ずみの丘マップ ──────────────────────────────────────────
   // 2026-12-02 に先生が /tool/kyu-map/ で出した値。仮置きではない。
@@ -40,12 +40,13 @@
     uMars2:       0.66,   // 第二火星丘の内側
     uVenus:       0.435,  // 金星丘の内側
     uMoon:        0.655,  // 月丘の内側
-    uChiL:        0.26,   // 地丘の左端
-    uChiR:        0.775,  // 地丘の右端
+    // 地丘は金星丘と月丘をつなぐ（股関節のようなもの）。
+    // 金星丘の中間 uVenus/2 から、月丘の中間 (uMoon+1)/2 まで届く（本人指示）
+    uChiL:        0.2175, // 地丘の左端 ＝ uVenus/2
+    uChiR:        0.8275, // 地丘の右端 ＝ (uMoon+1)/2
     uF1:          0.245,  // 木星丘｜土星丘   ※全員共通の定数（手ごとに測らない）
     uF2:          0.5046, // 土星丘｜太陽丘
-    uF3:          0.76,   // 太陽丘｜水星丘
-    venusBow:     0.06    // 金星丘の小指側のふちが、小指側へふくらむ量（仮。要校正）
+    uF3:          0.76    // 太陽丘｜水星丘
   };
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -206,51 +207,51 @@
     return pts;
   }
 
-  // 金星丘：小指側のふちは、親指側にえぐれるのではなく小指側へふくらむ。
-  // 生命線が手のひら側へ弧を描く向き。
+  // 金星丘は円（本人指示）。
+  // 以前は「火星丘の下端に沿った上辺 ＋ ふくらんだ右辺」で、その継ぎ目が
+  // 小指側の上に強い角を作っていた。角を作らないよう、ひとつの弧で通す。
+  //
+  //   親指側の縁（u=0）を平らな側にした半楕円。
+  //   てっぺん (0, vMars(0)) → いちばん太いところ (uVenus, 真ん中) → 底 (0, 1)
+  //
+  // 写真に乗せると u=0 の側は親指の⑧のふくらみに沿うので、全体として丸く見える。
   function venusPoly(p, vM, n) {
-    n = n || 20;
-    var pts = [], i, t, u, v, s;
-    for (i = 0; i <= n; i++) { u = p.uVenus * (i / n); pts.push({ u: u, v: vM(u) }); }
-    var vTop = vM(p.uVenus);
-    for (i = 1; i <= n; i++) {
-      s = i / n;
-      v = vTop + (1 - vTop) * s;
-      pts.push({ u: p.uVenus + p.venusBow * Math.sin(Math.PI * s), v: v });
+    n = n || 28;
+    var top = vM(0), ru = p.uVenus;
+    // 手首ぎわで、ちょうど地丘の左端と出会うように たての半径を決める。
+    // こうすると金星丘・地丘・月丘が手首ぎわで切れ目なくつながる
+    // （地丘は金星丘と月丘をつなぐもの、という本人の説明どおりになる）。
+    // 円の下のほうが手首で切れるだけなので、形は円のまま。
+    var c = Math.min(0.98, Math.max(0, p.uChiL / Math.max(ru, 1e-6)));
+    var s = Math.sqrt(1 - c * c);
+    var rv = (1 - top) / (1 + s), cv = top + rv;
+    var th1 = Math.asin(Math.max(-1, Math.min(1, (1 - cv) / rv)));
+    var wEnd = ru * Math.cos(th1);          // 手首で切れるところの幅
+    var pts = [], i, th;
+    // てっぺん (0, top) → いちばん太いところ (uVenus, cv) → 手首
+    for (i = 0; i <= n; i++) {
+      th = -Math.PI / 2 + (th1 + Math.PI / 2) * (i / n);
+      pts.push({ u: ru * Math.cos(th), v: cv + rv * Math.sin(th) });
     }
-    // 手首に沿って親指側へ戻る
-    for (i = n - 1; i >= 0; i--) pts.push({ u: p.uVenus * (i / n), v: 1 });
-    // 親指側の縁を上へ。**ここが親指のふくらみなので、必ず刻む**
-    var vBase = vM(0);
-    for (i = 1; i < n; i++) { s = i / n; pts.push({ u: 0, v: 1 - (1 - vBase) * s }); }
+    // 手首に沿って親指側へ
+    for (i = n - 1; i >= 0; i--) pts.push({ u: wEnd * (i / n), v: 1 });
+    // 親指側の縁を上へ戻る。**ここが⑧のふくらみなので、必ず刻む**
+    for (i = n - 1; i >= 1; i--) pts.push({ u: 0, v: top + (1 - top) * (i / n) });
     return pts;
   }
 
-  // 地丘（半楕円）の上のふちが、その u でどの高さにあるか
-  function domeTop(p) {
-    var cu = (p.uChiL + p.uChiR) / 2, ru = (p.uChiR - p.uChiL) / 2, rv = 1 - p.vChi;
-    return function (u) {
-      var k = ru > 1e-9 ? (u - cu) / ru : 2;
-      if (Math.abs(k) >= 1) return 1;
-      return 1 - rv * Math.sqrt(1 - k * k);
-    };
-  }
-
+  // **火星平原はここに入れない。**
+  // 手のひら全体が平原で、火星平原と呼ばれているのは「丘が乗っていない残り」。
+  // 定義された領域ではないので、引き算で出す（本人指示 2026-12-02）。
+  // regions() が返すのは「丘」だけ。
   function regions(p) {
     var L = refLines(p), vF = L.vFinger, vM = L.vMars;
-    var vD = domeTop(p);
     var v0 = function () { return 0; };
     var v1 = function () { return 1; };
     var band = function (u0, u1, a, b) {
       return function (n) { return bandPoly(u0, u1, a, b, n); };
     };
     return [
-      // 火星平原は通り道。下の端は地丘のふち（＝丘が始まるところ）で終わる。
-      // 地丘を楕円にしても、これですき間ができない
-      { n: '火星平原',   quiet: true, poly: band(p.uMars1, p.uMars2, vF, vM) },
-      { n: '火星平原',   poly: band(p.uVenus, p.uMoon, vM, vD),
-        labelAt: { u: (p.uVenus + p.uMoon) / 2,
-                   v: (vM((p.uVenus + p.uMoon) / 2) + vD((p.uVenus + p.uMoon) / 2)) / 2 } },
       { n: '木星丘',     poly: band(0,        p.uF1,    v0, vF) },
       { n: '土星丘',     poly: band(p.uF1,    p.uF2,    v0, vF) },
       { n: '太陽丘',     poly: band(p.uF2,    p.uF3,    v0, vF) },
@@ -304,7 +305,36 @@
       if (!pointInPoly(u, v, rs[i].poly(48))) continue;
       if (out.indexOf(rs[i].n) < 0) out.push(rs[i].n);
     }
+    // 丘がひとつも乗っていなければ、そこが火星平原。
+    // 平原は領域ではなく「残り」なので、引き算で出す（本人指示）
+    if (!out.length && u >= 0 && u <= 1 && v >= 0 && v <= 1) out.push('火星平原');
     return out;
+  }
+
+  // 火星平原（＝丘が乗っていない残り）を格子で拾う。
+  // 名前をどこに置くかと、形が思ったとおりかの確認に使う。
+  // 毎回ぜんぶ調べると重いので、同じパラメータなら使い回す。
+  var plainCache = { key: null, val: null };
+  function plainCells(p, n) {
+    p = p || KYU; n = n || 32;
+    var key = JSON.stringify(p) + '|' + n;
+    if (plainCache.key === key) return plainCache.val;
+    var polys = regions(p).map(function (r) { return r.poly(48); });
+    var cells = [], i, j, k, u, v, on;
+    for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+      u = (i + 0.5) / n; v = (j + 0.5) / n; on = false;
+      for (k = 0; k < polys.length && !on; k++) if (pointInPoly(u, v, polys[k])) on = true;
+      if (!on) cells.push({ u: u, v: v });
+    }
+    plainCache.key = key; plainCache.val = cells;
+    return cells;
+  }
+  function plainCenter(p, n) {
+    var c = plainCells(p, n);
+    if (!c.length) return null;
+    var su = 0, sv = 0, i;
+    for (i = 0; i < c.length; i++) { su += c[i].u; sv += c[i].v; }
+    return { u: su / c.length, v: sv / c.length, count: c.length };
   }
 
   // ── 三大線 ────────────────────────────────────────────────────
@@ -417,6 +447,8 @@
     centroidOf: centroidOf,
     normalize: normalize,
     mountsAt: mountsAt,
+    plainCells: plainCells,
+    plainCenter: plainCenter,
     fitQuad: fitQuad,
     bulgeOf: bulgeOf,
     tipAngle: tipAngle,
