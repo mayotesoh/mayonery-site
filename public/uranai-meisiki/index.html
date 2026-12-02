@@ -505,6 +505,25 @@ dl.hasl dd{font-size:12.5px; color:var(--sub); padding:1px 0 7px 1em}
 .sbr.l span{display:flex; flex-direction:column; align-items:flex-end; gap:2px; padding-left:2px}
 .sbr b{font-size:15px}
 .ssou{text-align:center; margin-top:8px; font-size:14px} .ssou b{font-size:17px}
+.hdin, .hdfil{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:14px; margin:4px 0}
+.hdin input[type=text], .hdin input[type=date], .hdin input[type=number], .hdin select, .hdfil select{font-size:16px; padding:4px 6px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+.hdname{display:flex; flex-direction:column; gap:2px} .hdname input{min-width:14em}
+.hdfil{font-size:13px} .hdfil > span{color:var(--sub)} .hdchk{white-space:nowrap; cursor:pointer}
+table.hdtab td, table.hdtab th{text-align:center; vertical-align:middle} table.hdtab tr.now td{background:color-mix(in srgb, var(--accent) 10%, transparent)}
+table.hdtab .hdm{color:var(--accent); text-decoration:underline; text-underline-offset:3px}
+.hdr0{color:#c0392b; font-weight:700} .hdr5{color:var(--sub)}
+.cmpin{display:flex; flex-direction:column; gap:6px; margin:4px 0 10px}
+.cmprow{display:grid; grid-template-columns:auto 1fr 1fr 1.4fr auto; gap:6px; align-items:center}
+.cmprow input{min-width:0; font-size:16px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+.cmpno{font-size:12px; color:var(--sub); white-space:nowrap}
+.cmpdel{border:1px solid var(--line); background:none; color:var(--sub); border-radius:50%; width:28px; height:28px; cursor:pointer}
+.cmpbtns{display:flex; flex-wrap:wrap; gap:4px 14px}
+.cmpmode{display:flex; flex-wrap:wrap; gap:4px 16px; font-size:14px} .cmpmode label{cursor:pointer} .cmpstrip{color:var(--sub)}
+.cmprow.corp{grid-template-columns:auto 1.6fr 1fr 1fr auto}
+table.cmptab th, table.cmptab td{text-align:center; vertical-align:middle} table.cmptab td{max-width:13em}
+table.cmptab tr > th:first-child{text-align:left; white-space:nowrap}
+table.cmptab tr.cmpgrp th{text-align:left; font-size:13px; border-top:2px solid var(--line)}
+@media (max-width:640px){ .cmprow{grid-template-columns:auto 1fr 1fr auto} .cmprow input[data-cmp$=":yomi"]{grid-column:2 / 4; grid-row:2} .cmprow .cmpdel{grid-column:4; grid-row:1} .cmprow.corp{grid-template-columns:auto 1fr 1fr auto} .cmprow.corp input[data-cmp$=":name"]{grid-column:2 / 4} .cmprow.corp input[data-cmp$=":kana"]{grid-column:2; grid-row:2} .cmprow.corp input[data-cmp$=":roman"]{grid-column:3; grid-row:2} }
 .sluck{display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; line-height:18px; border:1px solid currentColor; font-weight:700; white-space:nowrap}
 .sl0{color:#c2410c} .sl1{color:#b7791f} .sl2{color:#4b7f52} .sl3{color:#3b6aa0} .sl4{color:#6b46a3}
 table.stab td{text-align:center} table.stab td.sbig{font-size:22px; font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
@@ -845,6 +864,13 @@ input.sman{width:64px; font-size:16px; padding:3px 6px; text-align:center}
       </div>
     </div>
     <div class="field only-suhi">
+      <label>名前の数の数え方</label>
+      <div class="seg" role="radiogroup">
+        <input type="radio" name="n_lt" id="nltP" value="pyth"><label for="nltP">ピタゴラス式</label>
+        <input type="radio" name="n_lt" id="nltC" value="chal"><label for="nltC">カルデア式</label>
+      </div>
+    </div>
+    <div class="field only-suhi">
       <label>パーソナルイヤーの 11・22</label>
       <div class="seg" role="radiogroup">
         <input type="radio" name="n_pym" id="npymK" value="keep"><label for="npymK">残す</label>
@@ -950,8 +976,8 @@ input.sman{width:64px; font-size:16px; padding:3px 6px; text-align:center}
     <p class="only-seimei">画数は Unicode の漢字データベース（Unihan、Unicode License）と常用漢字表から作ったデータで数えます。旧字体は康熙字典の形（部首を元の形で数える熊崎式の数え方）、新字体は日本の今の字形です。生年月日は無くても姓名判断は出ます。吉凶の分け方は流派で少しずつ違い、性格や将来を断定するものではありません。</p>
     <p class="only-horo">天体の位置は astronomy-engine（MIT ライセンス、Don Cross 作）で計算し、Swiss Ephemeris（astro.com の swetest）と1分角以内で一致することを確かめています。サインはトロピカル方式。日本のサマータイム（1948〜1951年）は自動で補正します。性格や将来を断定するものではありません。</p>
     <p class="only-kyusei">九星気学の一般的な計算規則にもとづく算出結果です。本命星は立春、月命星は12節で切り替え、日命星の陽遁・陰遁の切り替え（閏を含む）は kyusei.co3.jp と同じ設定です。性格や将来を断定するものではありません。</p>
-    <p class="only-suhi">数秘術（ピタゴラス式）の一般的な計算規則にもとづく算出結果です。性格や将来を断定するものではありません。</p>
-    <p class="only-suhi">名前は A〜Z を 1〜9 に置き換えて計算します（A・J・S＝1 … I・R＝9）。母音は A・E・I・O・U で、Y は子音として数えます。</p>
+    <p class="only-suhi">数秘術（ピタゴラス式。名前の数はカルデア式も選べます）の一般的な計算規則にもとづく算出結果です。性格や将来を断定するものではありません。</p>
+    <p class="only-suhi">名前は既定でピタゴラス式（A〜Z を 1〜9。A・J・S＝1 … I・R＝9）で数えます。詳細設定でカルデア式（音で1〜8を割り当て、9は文字に使わない。A・I・J・Q・Y＝1、B・K・R＝2、C・G・L・S＝3、D・M・T＝4、E・H・N・X＝5、U・V・W＝6、O・Z＝7、F・P＝8）に切り替えられます。母音は A・E・I・O・U で、Y は子音として数えます。</p>
     <p class="only-sukuyo">宿曜経にもとづく一般的な表（旧暦の月ごとの1日の宿から27宿を順に進める）による算出結果です。性格や将来を断定するものではありません。</p>
     <p class="only-shibi">紫微斗数（三合派・通行の安星法）の一般的な計算規則にもとづく算出結果です。性格や将来を断定するものではありません。</p>
     <p class="only-leno">カードの絵は Geûens-Seaux 版 Petit Lenormand（ブルージュ、1895〜1901年ごろ。フランス国立図書館 Gallica 所蔵・パブリックドメイン、Wikimedia Commons 経由）です。</p>
@@ -3455,7 +3481,10 @@ function kanaToRomaji(s){
   }
   return out;
 }
-function letterValue(ch){ return (ch.charCodeAt(0) - 65) % 9 + 1; }
+// 文字の値。sys='pyth'（ピタゴラス式：A〜I を1〜9、以下くり返し）| 'chal'（カルデア式：1〜8で9は使わない。音で値を決めるとされる）
+// カルデア式の表は dCode・numerologist.com の表と astrogle の計算例で一致を確認（2026-12-03。引き継ぎ書 2-39 F5）
+var CHALDEAN = { A:1, I:1, J:1, Q:1, Y:1, B:2, K:2, R:2, C:3, G:3, L:3, S:3, D:4, M:4, T:4, E:5, H:5, N:5, X:5, U:6, V:6, W:6, O:7, Z:7, F:8, P:8 };
+function letterValue(ch, sys){ return sys === 'chal' ? CHALDEAN[ch] : (ch.charCodeAt(0) - 65) % 9 + 1; }
 var VOWELS = 'AEIOU';
 function parseName(raw){
   var t = String(raw || '').trim()
@@ -3468,6 +3497,33 @@ function parseName(raw){
   var letters = rom.toUpperCase().replace(/[^A-Z]/g, '').split('');
   if (!letters.length) return { ok: false, msg: '文字が見つかりません' };
   return { ok: true, fromKana: kana, romaji: rom.toUpperCase().replace(/\s+/g, ' ').trim(), letters: letters };
+}
+
+// 名前の数だけ（生年月日なしでも出せる）。raw＝ローマ字かかな、opt.masters
+// → { input: parseName の結果, name: { romaji, fromKana, letters, destiny, soul, personality, counts, passion, lessons } | null }
+function nameCalc(raw, opt){
+  opt = opt || {};
+  var M = mastersOf(opt.masters);
+  var pn = parseName(raw);
+  if (!pn.ok) return { input: pn, name: null };
+  var all = 0, vow = 0, con = 0, counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var letters = pn.letters.map(function(ch){
+    var v = letterValue(ch, opt.letters), isV = VOWELS.indexOf(ch) >= 0;
+    all += v; if (isV) vow += v; else con += v; counts[v]++;
+    return { ch: ch, v: v, vowel: isV };
+  });
+  var dst = reduce(all, M), soul = reduce(vow, M), pers = reduce(con, M);
+  [dst, soul, pers].forEach(function(x){ x.debt = debtOf(x.trail); x.steps = trailText(x.trail); x.compound = x.trail[0]; });
+  var top = opt.letters === 'chal' ? 8 : 9;   // カルデア式は9の文字が無いので、欠けている数は1〜8で見る
+  var max = Math.max.apply(null, counts.slice(1));
+  return { input: pn, name: {
+    sys: opt.letters === 'chal' ? 'chal' : 'pyth',
+    romaji: pn.romaji, fromKana: pn.fromKana, letters: letters,
+    destiny: dst, soul: vow ? soul : null, personality: con ? pers : null,
+    counts: counts,
+    passion: counts.map(function(c, i){ return i && c === max ? i : 0; }).filter(Boolean),
+    lessons: counts.map(function(c, i){ return i && i <= top && c === 0 ? i : 0; }).filter(Boolean)
+  } };
 }
 
 // ---- 本体 ----
@@ -3490,28 +3546,14 @@ function calc(b, opt){
   }
   lp.steps = lpSteps;
   var bd = reduce(b.d, M); bd.day = b.d; bd.debt = debtOf(bd.trail); bd.steps = trailText(bd.trail);
-  var r = { birth: { y: b.y, m: b.m, d: b.d }, opt: { lp: opt.lp || 'all', masters: opt.masters || '33', py: opt.py || 'jan', pym: opt.pym || 'keep' }, M: M, lp: lp, bd: bd, name: null };
+  var r = { birth: { y: b.y, m: b.m, d: b.d }, opt: { lp: opt.lp || 'all', masters: opt.masters || '33', py: opt.py || 'jan', pym: opt.pym || 'keep', letters: opt.letters === 'chal' ? 'chal' : 'pyth' }, M: M, lp: lp, bd: bd, name: null };
 
   // 名前の数
-  var pn = parseName(opt.name);
-  r.nameInput = pn;
-  if (pn.ok) {
-    var all = 0, vow = 0, con = 0, counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    var letters = pn.letters.map(function(ch){
-      var v = letterValue(ch), isV = VOWELS.indexOf(ch) >= 0;
-      all += v; if (isV) vow += v; else con += v; counts[v]++;
-      return { ch: ch, v: v, vowel: isV };
-    });
-    var dst = reduce(all, M), soul = reduce(vow, M), pers = reduce(con, M);
-    [dst, soul, pers].forEach(function(x){ x.debt = debtOf(x.trail); x.steps = trailText(x.trail); });
-    var max = Math.max.apply(null, counts.slice(1));
-    r.name = {
-      romaji: pn.romaji, fromKana: pn.fromKana, letters: letters,
-      destiny: dst, soul: vow ? soul : null, personality: con ? pers : null,
-      counts: counts,
-      passion: counts.map(function(c, i){ return i && c === max ? i : 0; }).filter(Boolean),
-      lessons: counts.map(function(c, i){ return i && c === 0 ? i : 0; }).filter(Boolean)
-    };
+  var nc = nameCalc(opt.name, opt);
+  r.nameInput = nc.input;
+  if (nc.name) {
+    r.name = nc.name;
+    var dst = nc.name.destiny;
     var mt = reduce(lp.n + dst.n, M); mt.steps = lp.n + '+' + dst.n + '＝' + trailText(mt.trail);
     r.maturity = mt;
   }
@@ -3688,8 +3730,8 @@ function kabalaGrid(b){
 }
 
 var API = {
-  calc: calc, personal: personal, personalYear: personalYear, cycleOf: cycleOf, pyYearOf: pyYearOf, ageAt: ageAt, periodAt: periodAt, compat: compat,
-  reduce: reduce, digitSum: digitSum, parseName: parseName, kanaToRomaji: kanaToRomaji, letterValue: letterValue, mastersOf: mastersOf,
+  calc: calc, nameCalc: nameCalc, personal: personal, personalYear: personalYear, cycleOf: cycleOf, pyYearOf: pyYearOf, ageAt: ageAt, periodAt: periodAt, compat: compat,
+  reduce: reduce, digitSum: digitSum, parseName: parseName, kanaToRomaji: kanaToRomaji, letterValue: letterValue, CHALDEAN: CHALDEAN, mastersOf: mastersOf,
   kabala: kabala, kabalaStart: kabalaStart, KB_MODES: KB_MODES, kabalaAt: kabalaAt, kabalaHeight: kabalaHeight, kabalaGrid: kabalaGrid, KB_TEXT: KB_TEXT, KH_LINES: KH_LINES, KH_LINE_TEXT: KH_LINE_TEXT, KH_NUM_TEXT: KH_NUM_TEXT,
   NUM: NUM, CHALLENGE0: CHALLENGE0, DEBT_TEXT: DEBT_TEXT, TERM: TERM
 };
@@ -3742,7 +3784,23 @@ function yearInfo(ly, kind){
   L.forEach(function(M){ if (M.y === ly) { if (M.m === 1 && !M.leap && out.start == null) out.start = M.start; if (M.leap) out.leap = M.m; } });
   return out;
 }
-var API = { toLunar: toLunar, fromDn: fromDn, yearInfo: yearInfo, dayNum: dayNum };
+// 六曜：日本の旧暦の（月＋日）を6で割った余り（0＝大安・1＝赤口・2＝先勝・3＝友引・4＝先負・5＝仏滅。旧暦1月1日が先勝）。
+// 閏月は同じ番号の月として数える（市販の暦と同じ）。ROKUYO は先勝から並べ、番号は (月＋日−2) mod 6
+var ROKUYO = ['先勝', '友引', '先負', '仏滅', '大安', '赤口'];
+function rokuyo(y, m, d){
+  var L = toLunar(y, m, d, 'jp');
+  if (!L) return null;
+  var i = (L.m + L.d + 4) % 6;
+  return { i: i, name: ROKUYO[i] };
+}
+// その日の暦の目印：旧暦（日本）・六曜・朔日（旧暦の1日＝新月の日）・十五日（満月の目安。実際の満月は前後1〜2日ずれることがある）
+function dayMarks(y, m, d){
+  var L = toLunar(y, m, d, 'jp');
+  if (!L) return null;
+  var i = (L.m + L.d + 4) % 6;
+  return { lunar: L, rokuyo: ROKUYO[i], rokuyoIdx: i, saku: L.d === 1, mochi: L.d === 15 };
+}
+var API = { toLunar: toLunar, fromDn: fromDn, yearInfo: yearInfo, dayNum: dayNum, ROKUYO: ROKUYO, rokuyo: rokuyo, dayMarks: dayMarks };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.Lunar = API;
 })(typeof window !== 'undefined' ? window : this);
@@ -4241,6 +4299,8 @@ var SECTIONS = [
   { id:'m_inyou',  sys:'seimei', label:'陰陽配列',      basic:true,  render:function(r){ return renderSeInyou(r); } },
   { id:'m_aishou', sys:'seimei', label:'相性（名前）',   basic:true,  pair:true, render:null },
   { id:'m_kaisetsu', sys:'seimei', label:'解説',        basic:true,  render:function(r){ return renderSeKaisetsu(r); }, wide:true },
+  { id:'m_compare', sys:'seimei', label:'名前の候補を比べる', basic:true, global:true, render:null, wide:true },
+  { id:'m_hidori', sys:'seimei', label:'日取り',           basic:false, global:true, render:null, wide:true },
   { id:'m_index',  sys:'seimei', label:'数と用語（索引）', basic:false, global:true, render:null, wide:true },
   { id:'y_core',   sys:'sukuyo', label:'本命宿',         basic:true,  render:function(r){ return renderSkCore(r); } },
   { id:'y_sanku',  sys:'sukuyo', label:'三九の秘法',      basic:true,  render:function(r){ return renderSkSanku(r); }, wide:true },
@@ -4260,6 +4320,8 @@ var SECTIONS = [
   { id:'n_name',   sys:'suhi', label:'名前の数の内訳',   basic:false, render:function(r){ return renderNumName(r); } },
   { id:'n_aishou', sys:'suhi', label:'相性（2人の数）',  basic:true,  pair:true, render:null, wide:true },
   { id:'n_kaisetsu', sys:'suhi', label:'解説',          basic:true,  render:function(r){ return renderNumKaisetsu(r); }, wide:true },
+  { id:'n_compare', sys:'suhi', label:'名前の候補を比べる', basic:false, global:true, render:null, wide:true },
+  { id:'n_hidori', sys:'suhi', label:'日取り',             basic:false, global:true, render:null, wide:true },
   { id:'n_index',  sys:'suhi', label:'数の意味（索引）', basic:false, global:true, render:null, wide:true }
 ];
 function sysOf(s){ return (s && s.sys) || 'sanmei'; }
@@ -4688,12 +4750,12 @@ function cardInner(s, pi){
     }
   }
   else if (s.sys === 'seimei') {
-    if (s.global) body = renderSeIndex();
+    if (s.global) body = s.id === 'm_compare' ? renderCompare() : s.id === 'm_hidori' ? renderHidori() : renderSeIndex();
     else if (s.pair) body = renderSeAishou();
     else body = s.render(seCalc(pi), pi).replace('<h2>', '<h2>' + seWho(pi));
   }
   else if (s.sys === 'suhi') {
-    if (s.global) body = renderNumIndex();
+    if (s.global) body = s.id === 'n_compare' ? renderCompare() : s.id === 'n_hidori' ? renderHidori() : renderNumIndex();
     else if (s.pair) body = renderNumAishou() + numYomiHtml(s, null, 0);
     else {
       body = s.render(people[pi].num, pi) + numYomiHtml(s, people[pi].num, pi);
@@ -5290,7 +5352,7 @@ function renderSainou(r){ return '<h2>製品版の項目</h2><p class="empty">�
 // ==================== 数秘術 ====================
 var NUMR = window.Numerology;
 var hashBase = '';
-var NUM_DEFAULT = { lp: 'all', masters: '33', py: 'jan', pym: 'keep' };
+var NUM_DEFAULT = { lp: 'all', masters: '33', py: 'jan', pym: 'keep', letters: 'pyth' };
 var numOpt = Object.assign({}, NUM_DEFAULT, store.get('num', {}));
 var nun = { from: TODAY.y - 2 };
 // 既存の利用者にも、数秘術の基本の項目を初回だけ表示に加える
@@ -5305,6 +5367,10 @@ if (!store.get('seen_shinsatsu', false)) {
 if (!store.get('seen_kabala', false)) {   // カバラ・ピラミッド／カバラホロスコープ（2026-11-29 追加）は、ピナクルを表示している人にだけ加える
   ['n_khoro', 'n_kabala'].forEach(function(id){ if (visible.indexOf('n_period') >= 0 && visible.indexOf(id) < 0) visible.splice(visible.indexOf('n_period') + 1, 0, id); });
   store.set('visible', visible); store.set('seen_kabala', true);
+}
+if (!store.get('seen_compare', false)) {   // 名前の候補を比べる（2026-12-03 追加）。姓名判断の五格を表示している人に加える
+  if (visible.indexOf('m_gokaku') >= 0 && visible.indexOf('m_compare') < 0) visible.push('m_compare');
+  store.set('visible', visible); store.set('seen_compare', true);
 }
 ['kyusei', 'shichu', 'horo', 'seimei', 'shibi', 'sukuyo'].forEach(function(sy){
   if (store.get('seen_' + sy, false)) return;
@@ -5441,7 +5507,7 @@ document.querySelectorAll('.systabs [data-sys]').forEach(function(b){
 function calcNums(){
   people.forEach(function(pp, i){
     var nm = document.getElementById(i === 0 ? 'nmA' : 'nmB').value;
-    pp.num = NUMR.calc(pp.birth, { name: nm, lp: numOpt.lp, masters: numOpt.masters, py: numOpt.py, pym: numOpt.pym });
+    pp.num = NUMR.calc(pp.birth, { name: nm, lp: numOpt.lp, masters: numOpt.masters, py: numOpt.py, pym: numOpt.pym, letters: numOpt.letters });
   });
 }
 function nameHint(id, hid, emptyText){
@@ -5455,7 +5521,7 @@ function nameHint(id, hid, emptyText){
     if (current) { calcNums(); refreshInfo(); applyNames(); draw(); }
   });
 });
-[['n_lp', 'lp'], ['n_ms', 'masters'], ['n_py', 'py'], ['n_pym', 'pym']].forEach(function(x){
+[['n_lp', 'lp'], ['n_ms', 'masters'], ['n_py', 'py'], ['n_pym', 'pym'], ['n_lt', 'letters']].forEach(function(x){
   document.querySelectorAll('input[name=' + x[0] + ']').forEach(function(r){
     r.checked = r.value === numOpt[x[1]];
     r.addEventListener('change', function(){ numOpt[x[1]] = r.value; store.set('num', numOpt); if (current) { calcNums(); draw(); } });
@@ -5466,6 +5532,7 @@ function nameHint(id, hid, emptyText){
 function nGl(n){ return gl('num', String(n), String(n)); }
 function nT(t, inner){ return gl('nterm', t, inner); }
 function nTitle(n){ var e = NUMR.NUM[n]; return e ? e.title : ''; }
+function numSysLabel(){ return numOpt.letters === 'chal' ? 'カルデア式' : 'ピタゴラス式'; }
 function masterLabel(){ return numOpt.masters === 'none' ? 'なし（すべて1桁）' : numOpt.masters === '22' ? '11・22' : '11・22・33'; }
 function debtTag(x){ return x && x.debt ? '<span class="tag alert">' + gl('ndebt', String(x.debt), 'カルミックデット ' + x.debt) + '</span>' : ''; }
 function ntile(label, x, o){
@@ -5480,14 +5547,14 @@ function nAge(nr){ return NUMR.ageAt(nr.birth, TODAY.y, TODAY.m, TODAY.d); }
 // ---- 主な数 ----
 function renderNumCore(nr){
   var nm = nr.name;
-  var h = '<h2>主な数 <small>数秘術・ピタゴラス式</small></h2><div class="ntiles">';
+  var h = '<h2>主な数 <small>数秘術・' + numSysLabel() + (numOpt.letters === 'chal' ? '（名前の数）' : '') + '</small></h2><div class="ntiles">';
   h += ntile('ライフパスナンバー', nr.lp, { main: true }) + ntile('バースデーナンバー', nr.bd);
   h += ntile('ディスティニーナンバー', nm && nm.destiny);
   h += ntile('ソウルナンバー', nm && nm.soul, { why: nm ? '母音がありません' : '' });
   h += ntile('パーソナリティナンバー', nm && nm.personality, { why: nm ? '子音がありません' : '' });
   h += ntile('マチュリティナンバー', nr.maturity);
   h += '</div>';
-  if (nm) h += '<p class="note">名前は <b>' + esc(nm.romaji) + '</b> で計算しました。' + (nm.fromKana ? 'かなはパスポートと同じヘボン式に直しています（長音は書かない・ん は b・m・p の前で M）。つづりを変えたいときはローマ字で入力してください。' : '') + '</p>';
+  if (nm) h += '<p class="note">名前は <b>' + esc(nm.romaji) + '</b> で計算しました。' + (nm.sys === 'chal' ? '名前の数はカルデア式（1〜8。9は文字に使わない）で数えています。カルデア式では還元する前の合計（' + nm.destiny.compound + '）も読む流儀があります。' : '') + (nm.fromKana ? 'かなはパスポートと同じヘボン式に直しています（長音は書かない・ん は b・m・p の前で M）。つづりを変えたいときはローマ字で入力してください。' : '') + '</p>';
   else if (nr.nameInput && !nr.nameInput.empty) h += '<p class="warn">名前を読み取れませんでした。' + esc(nr.nameInput.msg || '') + '</p>';
   else h += '<p class="note">名前の数（ディスティニー・ソウル・パーソナリティ・マチュリティ）は、入力欄に名前を入れると出ます。</p>';
   h += '<p class="note">ライフパスは' + (nr.opt.lp === 'split' ? '年・月・日をそれぞれ1桁にしてから足す' : '生年月日の数字をすべて足す') + '方法、マスターナンバーは ' + masterLabel() + ' を残す設定です（詳細設定で変えられます）。バースデーナンバーは生まれた日（' + nr.bd.day + '日）から出します。</p>';
@@ -6589,6 +6656,235 @@ function runSeimeiOnly(){
   if (!WIDE) setTimeout(function(){ document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
 
+// ==================== 名前の候補を比べる（姓名判断＋数秘術。2026-12-03） ====================
+// 候補の名前は保存しない・URLにも入れない（このページを開いている間だけ、変数に持つ）
+// mode: 'person'（人の名前＝姓・名・よみ）| 'corp'（社名・屋号・ドメイン＝名前・画数のよみ・ローマ字）
+function cmpBlank(){ return { sei: '', mei: '', yomi: '', name: '', kana: '', roman: '' }; }
+var cmp = { mode: 'person', strip: true, rows: [cmpBlank(), cmpBlank()] };
+var CMP_MAX = 5;
+function cmpLp(){
+  return current && !current.seimeiOnly && people[0] && people[0].num ? people[0].num.lp.n : null;
+}
+// ---- 社名・屋号・ドメインの下ごしらえ ----
+// 法人格（前後どちらにあっても外す）。NFKC のあとで照らすので（株）・㈱ は (株) になる
+var CORP_JA = ['特定非営利活動法人', '一般社団法人', '一般財団法人', '公益社団法人', '公益財団法人', '社会福祉法人', '医療法人社団', '医療法人財団', '医療法人', '学校法人', '宗教法人', 'NPO法人',
+  '株式会社', '有限会社', '合同会社', '合資会社', '合名会社', '(株)', '(有)', '(同)', '(資)', '(名)', '(社)', '(財)', '(医)'];
+var CORP_EN = /[\s,]*\b(inc|incorporated|corp|corporation|co\.?,?\s*ltd|ltd|limited|llc|k\.?\s*k|g\.?\s*k)\.?\s*$/i;
+// ドメインの末尾（2段のもの。ほかは最後の1段を外す）
+var DOMAIN2 = ['co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'go.jp', 'gr.jp', 'ed.jp', 'lg.jp', 'ad.jp', 'co.uk', 'org.uk', 'com.au', 'co.kr', 'com.cn', 'com.tw'];
+function cmpClean(raw, strip){
+  var t = String(raw || '').normalize('NFKC').trim(), removed = [], domain = false;
+  var m = /^(?:https?:\/\/)?(?:www\.)?([a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+)\/?$/i.exec(t);
+  if (m) {
+    domain = true;
+    var host = m[1].toLowerCase(), suf = DOMAIN2.filter(function(x){ return host.slice(-(x.length + 1)) === '.' + x; })[0];
+    if (!suf) suf = host.slice(host.lastIndexOf('.') + 1);
+    removed.push('.' + suf);
+    t = host.slice(0, host.length - suf.length - 1);
+    if (/[.-]/.test(t)) removed.push(/-/.test(t) && /\./.test(t) ? 'ハイフン・点' : /-/.test(t) ? 'ハイフン' : '点');
+    t = t.replace(/[.-]/g, '');
+  } else if (strip) {
+    var again = true;
+    while (again) {
+      again = false;
+      CORP_JA.forEach(function(f){
+        if (t.indexOf(f) === 0) { t = t.slice(f.length).trim(); removed.push(f); again = true; }
+        else if (t.length > f.length && t.slice(-f.length) === f) { t = t.slice(0, -f.length).trim(); removed.push(f); again = true; }
+      });
+      var e = CORP_EN.exec(t);
+      if (e && e.index > 0) { removed.push(e[0].trim().replace(/^,\s*/, '')); t = t.slice(0, e.index).trim(); again = true; }
+    }
+  }
+  if (!domain && /[-‐－.]/.test(t)) { removed.push('ハイフン・点'); t = t.replace(/[-‐－.]/g, ''); }
+  return { text: t, removed: removed, domain: domain };
+}
+// 区切り（／か空白）で2つに分ける。区切りが無ければ null
+function cmpSplit(t){
+  var m = /^(.+?)[\/\s　]+(.+)$/.exec(t);
+  return m ? [m[1].replace(/[\/\s　]/g, ''), m[2].replace(/[\/\s　]/g, '')] : null;
+}
+// 区切りなし：全部の字の画数を足して総格だけ
+function cmpTotal(t){
+  var opt = { mode: seOpt.mode, kansuji: seOpt.kansuji, manual: seManual }, prev = null, list = [];
+  Array.from(t.replace(/[\s　・･\/]/g, '')).forEach(function(c){ var x = SE.charInfo(c, prev, opt); list.push(x); prev = x; });
+  var sou = list.reduce(function(a, x){ return a + (x.n || 0); }, 0);
+  var marks = list.map(function(x){ return x.n ? x.n % 2 : null; });
+  return { totalOnly: true, chars: list, unknown: list.filter(function(x){ return !x.n; }).map(function(x){ return x.ch; }),
+    kaku: { sou: sou ? { num: sou, fold: SE.fold(sou), luck: SE.luckOf(sou), gogyo: SE.gogyoOf(sou) } : { num: null } },
+    inyou: { marks: marks, flags: marks.length > 1 && marks.every(function(v){ return v !== null && v === marks[0]; }) ? ['all'] : [] } };
+}
+function cmpCorpSe(row, cl){
+  var src = row.kana ? cmpClean(row.kana, cmp.strip).text : cl.text, from = row.kana ? 'kana' : 'name';
+  if (!src) return null;
+  if (/[A-Za-z]/.test(src)) return { error: 'アルファベットは画数に数えません。「画数のよみ」にカタカナで読みを入れてください。' };
+  var sp = cmpSplit(src);
+  var r = sp ? SE.calc({ sei: sp[0], mei: sp[1], mode: seOpt.mode, reisu: seOpt.reisu !== 'off', kansuji: seOpt.kansuji, manual: seManual }) : cmpTotal(src);
+  r.counted = sp ? sp[0] + '／' + sp[1] : src.replace(/[\s　\/]/g, '');
+  r.split = !!sp; r.from = from;
+  return r;
+}
+function cmpCorpNum(row, cl){
+  var src = row.roman || (/[A-Za-z]/.test(cl.text) ? cl.text : row.kana || cl.text);
+  var digits = /\d/.test(src);
+  if (!row.roman && /[A-Za-z]/.test(cl.text)) src = src.replace(/[^A-Za-z\s]/g, ' ');
+  src = src.replace(/\d/g, ' ').replace(/[\/]/g, ' ').trim();
+  if (!src) return { name: null, err: digits ? '数字だけでは数えられません。' : '' };
+  if (/[一-龥々〆ヶ]/.test(src) && !/[A-Za-z]/.test(src)) return { name: null, err: '漢字は読めません。「ローマ字」の欄に入れてください。' };
+  var nc = NUMR.nameCalc(src, { masters: numOpt.masters, letters: numOpt.letters });
+  return { name: nc.name, err: nc.name ? null : (nc.input.msg || ''), digits: digits };
+}
+function cmpCalc(row){
+  var o = { row: row }, num = null;
+  if (cmp.mode === 'corp') {
+    if (!row.name && !row.kana && !row.roman) return o;
+    var cl = cmpClean(row.name, cmp.strip);
+    o.clean = cl; o.label = row.name || row.kana || row.roman;
+    if (SE) o.se = cmpCorpSe(row, cl);
+    if (NUMR) { num = cmpCorpNum(row, cl); o.num = num.name; o.numErr = num.err; o.digits = num.digits; }
+  } else {
+    o.label = (row.sei + ' ' + row.mei).trim() || row.yomi;
+    if (SE && (row.sei || row.mei)) o.se = SE.calc({ sei: row.sei, mei: row.mei, mode: seOpt.mode, reisu: seOpt.reisu !== 'off', kansuji: seOpt.kansuji, manual: seManual });
+    if (NUMR && row.yomi) { var nc = NUMR.nameCalc(row.yomi, { masters: numOpt.masters, letters: numOpt.letters }); o.num = nc.name; o.numErr = nc.name ? null : (nc.input.msg || ''); }
+  }
+  var lp = cmpLp();
+  if (o.num && lp != null) o.mat = NUMR.reduce(lp + o.num.destiny.n, NUMR.mastersOf(numOpt.masters));
+  return o;
+}
+function cmpInputs(){
+  var corp = cmp.mode === 'corp';
+  var h = '<div class="cmpin"><div class="cmpmode" role="radiogroup" aria-label="名前の種類">' +
+    '<label><input type="radio" name="cmpmode" value="person"' + (corp ? '' : ' checked') + '> 人の名前</label>' +
+    '<label><input type="radio" name="cmpmode" value="corp"' + (corp ? ' checked' : '') + '> 社名・屋号・ドメイン</label>' +
+    (corp ? '<label class="cmpstrip"><input type="checkbox" data-cmpstrip' + (cmp.strip ? ' checked' : '') + '> 法人格（株式会社・(株) など）を数えない</label>' : '') + '</div>';
+  var inp = function(i, k, ph, lab){ return '<input type="text" data-cmp="' + i + ':' + k + '" value="' + esc(cmp.rows[i][k]) + '" placeholder="' + ph + '" aria-label="候補' + (i + 1) + 'の' + lab + '" autocomplete="off">'; };
+  cmp.rows.forEach(function(r, i){
+    h += '<div class="cmprow' + (corp ? ' corp' : '') + '"><span class="cmpno">候補' + (i + 1) + '</span>' +
+      (corp ? inp(i, 'name', '社名・屋号・ドメイン（区切るなら／か空白）', '名前') + inp(i, 'kana', '画数のよみ（カナ）', '画数のよみ') + inp(i, 'roman', 'ローマ字（数秘術）', 'ローマ字')
+            : inp(i, 'sei', '姓（漢字・かな）', '姓') + inp(i, 'mei', '名', '名') + inp(i, 'yomi', 'よみ（かな・ローマ字）', 'よみ')) +
+      (cmp.rows.length > 2 ? '<button type="button" class="cmpdel" data-cmpact="del:' + i + '" aria-label="候補' + (i + 1) + 'を消す">×</button>' : '') + '</div>';
+  });
+  h += '<div class="cmpbtns">' + (cmp.rows.length < CMP_MAX ? '<button type="button" class="linkbtn" data-cmpact="add">＋ 候補を足す</button>' : '') +
+    (corp ? '' : '<button type="button" class="linkbtn" data-cmpact="mine">基本情報の名前を候補1に入れる</button>') +
+    '<button type="button" class="linkbtn" data-cmpact="clear">候補を全部消す</button></div>';
+  if (corp) h += '<p class="note" style="margin:0">社名・屋号は姓と名の区切りがないので、<b>区切らなければ総格だけ</b>、「／」か空白で<b>区切れば五格</b>を出します。アルファベットの字そのものの画数は数えないので、画数は「画数のよみ」のカタカナで数えます。数秘術はローマ字のまま数えます（空ならアルファベットの部分か、かなをヘボン式に直して数えます）。ドメインは末尾（.co.jp・.com など）とハイフン・点を外します。</p>';
+  return h + '</div>';
+}
+function cmpTable(){ return '<h2>製品版の項目</h2><p class="empty">この項目は製品版で表示されます。</p>'; /* 体験版：製品版の機能 */ }
+function renderCompare(){ return '<h2>製品版の項目</h2><p class="empty">この項目は製品版で表示されます。</p>'; /* 体験版：製品版の機能 */ }
+function cmpRefresh(){
+  document.querySelectorAll('#result .cmpout').forEach(function(el){ el.innerHTML = cmpTable(); autoGloss(el); });
+}
+function cmpRedraw(sec){
+  if (!sec) return;
+  sec.querySelector('.cmpin').outerHTML = cmpInputs();
+  cmpRefresh();
+}
+document.getElementById('result').addEventListener('input', function(e){
+  var k = e.target.getAttribute && e.target.getAttribute('data-cmp');
+  if (!k) return;
+  var p = k.split(':'), r = cmp.rows[+p[0]];
+  if (!r) return;
+  r[p[1]] = e.target.value.trim();
+  cmpRefresh();
+});
+document.getElementById('result').addEventListener('change', function(e){
+  var t = e.target;
+  if (t.name === 'cmpmode') { cmp.mode = t.value; cmpRedraw(t.closest('section')); }
+  else if (t.hasAttribute && t.hasAttribute('data-cmpstrip')) { cmp.strip = t.checked; cmpRefresh(); }
+});
+document.getElementById('result').addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-cmpact]');
+  if (!b) return;
+  var a = b.getAttribute('data-cmpact');
+  if (a === 'add' && cmp.rows.length < CMP_MAX) cmp.rows.push(cmpBlank());
+  else if (a.indexOf('del:') === 0) cmp.rows.splice(+a.slice(4), 1);
+  else if (a === 'clear') cmp.rows = [cmpBlank(), cmpBlank()];
+  else if (a === 'mine') { var inf = readInfo('A'); cmp.rows[0] = Object.assign(cmp.rows[0], { sei: inf.sei, mei: inf.mei, yomi: inf.yomi }); }
+  var sec = b.closest('section');
+  if (!sec) return;
+  cmpRedraw(sec);
+  if (a === 'add') { var ins = sec.querySelectorAll('.cmprow'); ins[ins.length - 1].querySelector('input').focus(); }
+});
+
+// ==================== 日取り（開業日・登録日・入籍日・引っ越し日などを選ぶ。2026-12-03） ====================
+// 入力（名前を含む）は保存しない・URLにも入れない
+var HD_ROK_ORDER = ['大安', '友引', '先勝', '先負', '赤口', '仏滅'];   // 並べ替え「六曜」の順（一般に吉とされる順）
+var hd = { from: '', days: 60, name: '', useBirth: true, rok: { '先勝': 1, '友引': 1, '先負': 1, '仏滅': 1, '大安': 1, '赤口': 1 }, moon: false, master: false, fill: false, noTc: false, sort: 'date' };
+function hdIsMaster(n){ return n === 11 || n === 22 || n === 33; }
+function hdBirthOk(){ return hd.useBirth && current && !current.seimeiOnly && people[0] && people[0].birth; }
+function hdStart(){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(hd.from || '');
+  return m ? { y: +m[1], m: +m[2], d: +m[3] } : { y: TODAY.y, m: TODAY.m, d: TODAY.d };
+}
+function hdRows(){
+  var st = hdStart(), n = Math.max(1, Math.min(366, +hd.days || 60)), out = [];
+  var M = NUMR.mastersOf(numOpt.masters);
+  var nc = hd.name ? NUMR.nameCalc(hd.name, { masters: numOpt.masters, letters: numOpt.letters }) : null, nm = nc && nc.name;
+  var pp = hdBirthOk() ? people[0] : null, nichi = {};
+  for (var i = 0; i < n; i++) {
+    var dt = new Date(Date.UTC(st.y, st.m - 1, st.d + i)), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+    var mk = window.Lunar ? Lunar.dayMarks(y, m, d) : null;
+    var lp = NUMR.calc({ y: y, m: m, d: d }, { masters: numOpt.masters, lp: numOpt.lp }).lp;
+    var o = { y: y, m: m, d: d, wd: dt.getUTCDay(), mk: mk, lp: lp };
+    if (nm) {
+      o.mat = NUMR.reduce(lp.n + nm.destiny.n, M);
+      o.fill = nm.lessons.indexOf(NUMR.cycleOf(o.mat.n)) >= 0;
+    }
+    if (pp) {
+      if (pp.res && y >= S.YEAR_MIN && y <= S.YEAR_MAX) {
+        var key = y + '-' + m;
+        if (!nichi[key]) { nichi[key] = {}; S.nichiun(pp.res, y, m).forEach(function(x){ nichi[key][x.date.d] = x; }); }
+        o.sm = nichi[key][d];
+      }
+      if (window.Kyusei && pp.ky && !pp.ky.error) { var ds = KY.dayStar(S.dayNum(y, m, d)); o.ky = { star: ds, rel: KY.relOf(pp.ky.honmei, ds) }; }
+      if (SK && pp.sk && !pp.sk.error) { var di = SK.dayInfo(y, m, d); if (di) o.sk = { x: SK.rel(pp.sk.idx, di.idx, skOpt.dist), shuku: di.shuku, ryohan: di.ryohan }; }
+      if (pp.num) o.pd = NUMR.personal(pp.num, y, m, d).pd;
+    }
+    out.push(o);
+  }
+  return { rows: out, name: nm, nameErr: nc && !nm ? (nc.input.msg || '') : '', pp: pp };
+}
+function hdControls(){
+  var on = function(b){ return b ? ' checked' : ''; };
+  var picks = cmp.rows.map(function(r){ var v = cmp.mode === 'corp' ? (r.roman || r.name) : r.yomi; return v ? '<option value="' + esc(v) + '">' + esc(v) + '</option>' : ''; }).join('');
+  var h = '<div class="hdin">' +
+    '<label>いつから <input type="date" data-hd="from" value="' + esc(hd.from || (TODAY.y + '-' + (TODAY.m < 10 ? '0' : '') + TODAY.m + '-' + (TODAY.d < 10 ? '0' : '') + TODAY.d)) + '"></label>' +
+    '<label>何日分 <input type="number" data-hd="days" min="1" max="366" value="' + (+hd.days || 60) + '" style="width:5em"></label>' +
+    '<label class="hdname">名前（ローマ字・かな。社名でも可・任意） <input type="text" data-hd="name" value="' + esc(hd.name) + '" placeholder="例 MIRAI HANA" autocomplete="off"></label>' +
+    (picks ? '<label>比べるカードの候補から <select data-hd="pick"><option value="">選ぶ</option>' + picks + '</select></label>' : '') +
+    (current && !current.seimeiOnly ? '<label class="hdchk"><input type="checkbox" data-hd="useBirth"' + on(hd.useBirth) + '> 本人の生年月日の日運を添える</label>' : '') +
+    '</div><div class="hdfil"><span>絞り込み：</span>' +
+    Lunar.ROKUYO.map(function(r){ return '<label class="hdchk"><input type="checkbox" data-hdrok="' + r + '"' + on(hd.rok[r]) + '> ' + r + '</label>'; }).join('') +
+    '<label class="hdchk"><input type="checkbox" data-hd="moon"' + on(hd.moon) + '> 朔日・十五日だけ</label>' +
+    '<label class="hdchk"><input type="checkbox" data-hd="master"' + on(hd.master) + '> マスター数の日だけ</label>' +
+    (hd.name ? '<label class="hdchk"><input type="checkbox" data-hd="fill"' + on(hd.fill) + '> 欠けている数を補う日だけ</label>' : '') +
+    (hdBirthOk() ? '<label class="hdchk"><input type="checkbox" data-hd="noTc"' + on(hd.noTc) + '> 天中殺の日を除く</label>' : '') +
+    '<label>並べ替え <select data-hd="sort"><option value="date"' + (hd.sort === 'date' ? ' selected' : '') + '>日付順</option><option value="rok"' + (hd.sort === 'rok' ? ' selected' : '') + '>六曜（大安から）</option><option value="lp"' + (hd.sort === 'lp' ? ' selected' : '') + '>ライフパスの数</option></select></label></div>';
+  return h;
+}
+function hdTable(){ return '<h2>製品版の項目</h2><p class="empty">この項目は製品版で表示されます。</p>'; /* 体験版：製品版の機能 */ }
+function renderHidori(){ return '<h2>製品版の項目</h2><p class="empty">この項目は製品版で表示されます。</p>'; /* 体験版：製品版の機能 */ }
+function hdRefresh(redrawControls){
+  document.querySelectorAll('#result section[data-sec$="_hidori"]').forEach(function(sec){
+    if (redrawControls) { var f = sec.querySelector('.hdin'), g = sec.querySelector('.hdfil'); if (f) f.remove(); if (g) g.outerHTML = hdControls(); }
+    var el = sec.querySelector('.hdout'); el.innerHTML = hdTable(); autoGloss(el);
+  });
+}
+['input', 'change'].forEach(function(ev){
+  document.getElementById('result').addEventListener(ev, function(e){
+    var t = e.target, k = t.getAttribute && t.getAttribute('data-hd'), r = t.getAttribute && t.getAttribute('data-hdrok');
+    if (!k && !r) return;
+    if (r) { if (ev !== 'change') return; hd.rok[r] = t.checked ? 1 : 0; hdRefresh(); return; }
+    if (t.type === 'checkbox') { if (ev !== 'change') return; hd[k] = t.checked; hdRefresh(k === 'useBirth'); return; }
+    if (k === 'pick') { if (ev !== 'change' || !t.value) return; hd.name = t.value; hdRefresh(true); return; }
+    if (k === 'sort') { if (ev !== 'change') return; hd.sort = t.value; hdRefresh(); return; }
+    if (k === 'days' && ev === 'input' && !(+t.value >= 1)) return;
+    var hadName = !!hd.name;
+    hd[k] = t.value.trim();
+    hdRefresh(k === 'name' && hadName !== !!hd.name && ev === 'change');
+  });
+});
+
 // ==================== 基本情報（全占術で共通） ====================
 // 都道府県（県庁所在地の緯度・経度）。出生地の目安に使う
 var PREF = [
@@ -6668,6 +6964,8 @@ function renderInfo(pi){
   h += row('名前', (inf.sei || inf.mei) ? esc((inf.sei + ' ' + inf.mei).trim()) : none);
   h += row('よみ', inf.yomi ? esc(inf.yomi) + (nm && nm.ok && nm.fromKana ? ' <small style="color:var(--sub)">（' + esc(nm.romaji) + '）</small>' : '') : none);
   h += row('生年月日', b.y + '年' + b.m + '月' + b.d + '日（' + WEEK[wd] + '）<small style="color:var(--sub)"> ' + eraOf(b.y, b.m, b.d) + '・満' + age + '歳</small>');
+  var lm = window.Lunar && window.Lunar.dayMarks ? window.Lunar.dayMarks(b.y, b.m, b.d) : null;
+  if (lm) h += row('旧暦・六曜', '旧暦 ' + (lm.lunar.leap ? '閏' : '') + lm.lunar.m + '月' + lm.lunar.d + '日・<b>' + lm.rokuyo + '</b>' + (lm.saku ? ' <small style="color:var(--sub)">（朔日＝新月の日）</small>' : lm.mochi ? ' <small style="color:var(--sub)">（十五日＝満月の目安）</small>' : ''));
   h += row('出生時刻', inf.time ? inf.time.h + '時' + (inf.time.m < 10 ? '0' : '') + inf.time.m + '分' : none);
   h += row('性別', sex);
   h += row('出生地', inf.place ? esc(inf.place.name) + (inf.place.custom ? '' : ' <small style="color:var(--sub)">（北緯' + inf.place.lat.toFixed(2) + '°・東経' + inf.place.lon.toFixed(2) + '°）</small>') + (inf.place.tz !== 9 ? ' <small style="color:var(--sub)">世界時' + (inf.place.tz >= 0 ? '+' : '') + inf.place.tz + '時間</small>' : '') : none);
