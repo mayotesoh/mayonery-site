@@ -110,6 +110,7 @@
 
   <h1>三大線の計測テスト</h1>
   <p class="sub">手相のマヨネリ 内部用ツール。写真はこのブラウザの中だけで扱い、どこにも送りません。</p>
+  <p class="sub" style="margin:-12px 0 16px">計算部分の版：<b id="buildTag"></b>　これが古いときは、ブラウザを強制的に読み込み直してください（Ctrl+Shift+R ／ Macは Cmd+Shift+R）。</p>
 
   <div class="card">
     <h2>1. 手の写真を読み込む</h2>
@@ -184,7 +185,7 @@
 
 </div>
 
-<script src="/lib/palm.js"></script>
+<script src="/lib/palm.js?v=2026-12-02e"></script>
 <script>
 (function(){
   'use strict';
@@ -799,6 +800,7 @@
   }
 
   window.addEventListener('resize', draw);
+  $('buildTag').textContent = Palm.BUILD;
   buildSteps(); buildLegend(); sync();
 })();
 </script>

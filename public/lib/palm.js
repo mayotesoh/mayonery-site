@@ -23,6 +23,10 @@
 (function (root) {
   'use strict';
 
+  // このファイルを直したら上げること。読み込み側の ?v= と揃える。
+  // 画面の下に出るので、ずれていればキャッシュが古いと分かる。
+  var BUILD = '2026-12-02e';
+
   // ── 校正ずみの丘マップ ──────────────────────────────────────────
   // 2026-12-02 に先生が /tool/kyu-map/ で出した値。仮置きではない。
   // 勝手に丸めたり、きりのいい数字に直したりしないこと。
@@ -127,9 +131,12 @@
     var a1 = H.inv(p[1].x, p[1].y), a2 = H.inv(p[2].x, p[2].y); // 指の付け根のアーチ
     var b1 = H.inv(p[8].x, p[8].y), b2 = H.inv(p[7].x, p[7].y); // 水かき → 親指
     var c1 = H.inv(p[4].x, p[4].y);                             // 小指側の張り出し
-    var ft = bump([{ t: a1.x, y: a1.y }, { t: a2.x, y: a2.y }]);
-    var fl = bump([{ t: b1.y, y: b1.x }, { t: b2.y, y: b2.x }]);
-    var fr = bump([{ t: c1.y, y: c1.x - 1 }]);  // u=1 の辺からのずれなので -1 する
+    // 節点が 0〜1 の外に出ると、ふくらみが使われる範囲から外れて効かなくなる。
+    // 端ぎりぎりに寄せて、せめて張り出しが残るようにする。
+    var kn = function (t) { return t < 0.02 ? 0.02 : (t > 0.98 ? 0.98 : t); };
+    var ft = bump([{ t: kn(a1.x), y: a1.y }, { t: kn(a2.x), y: a2.y }]);
+    var fl = bump([{ t: kn(b1.y), y: b1.x }, { t: kn(b2.y), y: b2.x }]);
+    var fr = bump([{ t: kn(c1.y), y: c1.x - 1 }]);  // u=1 の辺からのずれなので -1 する
 
     var at = function (u, v) {
       return H.fwd(u + (1 - u) * fl(v) + u * fr(v), v + (1 - v) * ft(u));
@@ -397,6 +404,7 @@
   }
 
   root.Palm = {
+    BUILD: BUILD,
     KYU: KYU,
     clamp: clamp,
     homography: homography,
