@@ -4222,18 +4222,24 @@ else root.Sukuyo = API;
 // ---- 体験版（tools/build_demo.py が window.MEISHIKI_DEMO を書き換えられない形で入れる。通常のビルドでは false） ----
 var DEMO = window.MEISHIKI_DEMO === true;
 var DEMO_LINE = 'https://lin.ee/qwxTLjA';
+var DEMO_SAMPLE = 'sample.pdf';   // 鑑定書のサンプル（架空の方・11ページ）。build_demo.py が 販売素材/ から dist-demo/ に入れる
 // 体験版で本物を出すカード。それ以外はモザイクの見本（中身は描かない）
 var DEMO_ALLOW = { info:1, inzan:1, yousen:1, k_core:1, s_meishiki:1, h_chart:1, h_houses:1, n_core:1, m_gokaku:1, m_moji:1, y_core:1, z_ban:1 };
 function demoLock(what){
   var d = document.getElementById('demoLock');
   if (!d) {
     d = document.createElement('div'); d.id = 'demoLock'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="dlbox"><p class="dlbadge">製品版の機能</p><p class="dlwhat"></p><p>すべての項目・相性・鑑定書・音声の文字起こしは、製品版（¥14,800・買い切り）で使えます。<br>ご購入・お問い合わせは、公式LINEで「命式」と送ってください。</p>' +
+    d.innerHTML = '<div class="dlbox"><p class="dlbadge">製品版の機能</p><p class="dlwhat"></p><p class="dlbody"></p>' +
+      '<a class="dlsample" href="' + DEMO_SAMPLE + '" target="_blank" rel="noopener">📄 鑑定書のサンプルを見る（PDF・11ページ）</a>' +
       '<a class="dlline" href="' + DEMO_LINE + '" target="_blank" rel="noopener">公式LINEをひらく</a><button type="button" class="dlclose">閉じる</button></div>';
     document.body.appendChild(d);
     d.addEventListener('click', function(e){ if (e.target === d || e.target.closest('.dlclose')) d.classList.remove('on'); });
   }
-  d.querySelector('.dlwhat').textContent = (what || 'この機能') + 'は、製品版で使えます。';
+  var isDoc = /^鑑定書/.test(what || '');
+  d.querySelector('.dlwhat').textContent = isDoc ? '鑑定書は、製品版の機能です。' : (what || 'この機能') + 'は、製品版で使えます。';
+  d.querySelector('.dlbody').innerHTML = isDoc
+    ? '選んだ項目と、あなたの所見・メッセージを、表紙つきのA4の鑑定書（PDF）にまとめます。人生の年表に運気を並べたり、相談内容から載せる項目を選んだりもできます。<br>製品版は¥14,800（買い切り）。ご購入・お問い合わせは、公式LINEで「命式」と送ってください。'
+    : 'すべての項目・相性・鑑定書・音声の文字起こしは、製品版（¥14,800・買い切り）で使えます。<br>ご購入・お問い合わせは、公式LINEで「命式」と送ってください。';
   d.classList.add('on');
 }
 if (DEMO) window.MeishikiDemoLock = demoLock;   // memo.js・鑑定書のスタブから呼ぶ
@@ -7225,12 +7231,13 @@ if (DEMO) (function(){
     '#demoLock .dlbadge{display:inline-block; font-size:11px; font-weight:700; color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:1px 10px; margin:0 0 8px}',
     '#demoLock .dlwhat{font-weight:700}',
     '#demoLock p{font-size:13.5px; line-height:1.8; margin:0 0 10px}',
+    '#demoLock .dlsample{display:block; margin:0 0 8px; color:var(--accent); font-weight:700; font-size:13.5px}',
     '#demoLock .dlline{display:inline-block; background:#06c755; color:#fff; font-weight:700; padding:10px 18px; border-radius:10px; text-decoration:none; margin:4px 0 8px}',
     '#demoLock .dlclose{display:block; margin:4px auto 0; font:inherit; font-size:13px; background:none; border:0; color:var(--sub); cursor:pointer}'
   ].join('\n');
   document.head.appendChild(css);
   var bar = document.createElement('div'); bar.className = 'demobar';
-  bar.innerHTML = '体験版です。すべての項目・相性・鑑定書は製品版で使えます（¥14,800）。<a href="' + DEMO_LINE + '" target="_blank" rel="noopener">公式LINEで「命式」と送ってください</a>';
+  bar.innerHTML = '体験版です。📄 製品版では、お客様に渡せる鑑定書（A4・PDF）を作れます（¥14,800）。<a href="' + DEMO_SAMPLE + '" target="_blank" rel="noopener">鑑定書のサンプルを見る</a> ／ <a href="' + DEMO_LINE + '" target="_blank" rel="noopener">公式LINEで「命式」</a>';
   var wrap = document.querySelector('.wrap'); if (wrap) wrap.insertBefore(bar, wrap.firstChild);
   ['pbox', 'viewmode'].forEach(function(id){ var el = document.getElementById(id); if (el) { if (el.open) el.open = false; el.style.setProperty('display', 'none', 'important'); } });
   var so = document.getElementById('h_house_solar');
